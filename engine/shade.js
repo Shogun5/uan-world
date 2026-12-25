@@ -9,13 +9,13 @@ export const LAMPS = 16, V = (n, c) => [...Array(n)].map(() => new c());
 export const U = {uCut: { value: 1e6 }, 
   uGI: { value: null }, uHouse: { value: LAKE ? new T.Vector3(-7, .95, -58) : new T.Vector3() }, uVM: { value: 0 }, uVA: { value: new T.Vector3() }, uVB: { value: new T.Vector3() }, uLP: { value: V(LAMPS, T.Vector4) }, uLC: { value: V(LAMPS, T.Color) }, uLA: { value: V(LAMPS, T.Vector3) }, uLB: { value: V(LAMPS, T.Vector3) },
   uT: { value: 0 }, uWind: { value: 1 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color(1, 1, 1) }, uSky: { value: null }, uUnder: { value: 0 }, uHaze: { value: .0022 },
-  uDetail: { value: null }, uCaus: { value: null }, uSim: { value: null }, uSimSize: { value: 150 }, uBed: { value: null }, uBedSize: { value: 200 }, uScat: { value: new T.Color(.02, .1, .09) }, uNight: { value: 0 }, uCloud: { value: .5 }, uMoon: { value: 0 }, uSunD: { value: new T.Vector3(0, 1, 0) }, uSunT: { value: new T.Color(0, 0, 0) }, uMoonD: { value: new T.Vector3(0, -1, 0) }, uEq: { value: new T.Matrix3() }, uGlow: { value: 0 }, uDrift: { value: new T.Vector2() },
+  uDetail: { value: null }, uCaus: { value: null }, uSim: { value: null }, uSimSize: { value: 150 }, uBed: { value: null }, uBedSize: { value: 200 }, uScat: { value: new T.Color(.02, .1, .09) }, uNight: { value: 0 }, uWeek: { value: new T.Color(.1, .35, 1) }, uCloud: { value: .5 }, uMoon: { value: 0 }, uSunD: { value: new T.Vector3(0, 1, 0) }, uSunT: { value: new T.Color(0, 0, 0) }, uMoonD: { value: new T.Vector3(0, -1, 0) }, uEq: { value: new T.Matrix3() }, uGlow: { value: 0 }, uDrift: { value: new T.Vector2() },
 };
 const GX = [-5.6, -4.5, -3.2, -1.9, -.7, .35, .9, 1.75, 2.3, 3.5, 4.7, 5.74, 6.26, 8.2, 10.3], GZ = [-4.1, -3, -1.9, -.85, -.3, .9, 2.1, 3.2, 4.1], GY = [.22, 1.25, 2.5, 3.3, 4.3, 5.35, 6.15, 7.2, 8.4, 9.6];
 const axis = (n, a) => `float ${n}(float v){v=clamp(v,${f(a[0])},${f(a.at(-1))});` + a.slice(1).map((b, i) => `${i < a.length - 2 ? `if(v<${f(b)})` : ""}return ${f(i)}+(v-(${f(a[i])}))/${f(b - a[i])};`).join("") + "}";
 const ROOMS = globalThis.WORLD.rooms.map(({ at, size }) => `||inBox(w,vec3(${[at[0] - size[0] / 2, at[1], at[2] - size[2] / 2].map(f)}),vec3(${[at[0] + size[0] / 2, at[1] + size[1], at[2] + size[2] / 2].map(f)}))`).join("");
 export const COMMON = /* glsl */`
-uniform float uT,uWind,uUnder,uHaze,uSimSize,uBedSize,uNight,uCloud,uMoon;uniform vec3 uSun,uSunC,uScat;uniform sampler2D uSky,uDetail,uCaus,uSim,uBed;
+uniform float uT,uWind,uUnder,uHaze,uSimSize,uBedSize,uNight,uCloud,uMoon;uniform vec3 uSun,uSunC,uScat,uWeek;uniform sampler2D uSky,uDetail,uCaus,uSim,uBed;
 uniform highp sampler3D uGI;uniform vec3 uHouse,uVA,uVB;uniform float uVM;const vec3 HOME=${LAKE ? "vec3(-7.,.95,-58.)" : "vec3(0.)"};uniform vec4 uLP[16];uniform vec3 uLC[16],uLA[16],uLB[16];
 bool inBox(vec3 q,vec3 a,vec3 b){return all(greaterThan(q,a))&&all(lessThan(q,b));}
 bool homeIn(vec3 q){return ${LAKE ? "" : "false&&"}((q.x>=5.94&&q.x<10.56&&q.z>-4.46&&q.z<.86&&q.y>-.06&&q.y<2.76)||abs(q.x)<5.96&&abs(q.z)<4.46&&q.y>-.06&&q.y<5.6+(6.-abs(q.x))*.8333+.08);}

@@ -20,12 +20,14 @@
    },
    "guests": {
     "say": true,
-    "touch": false,
+    "touch": true,
+    "pet": true,
     "move": true,
     "seen": true,
-    "ai": false,
-    "self": false,
-    "links": false
+    "voice": true,
+    "ai": true,
+    "self": true,
+    "links": true
    },
    "hall": true
   }

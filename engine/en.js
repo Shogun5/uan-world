@@ -1085,5 +1085,6 @@ AI 拿到網址就能自己進來=AIs may come in with only the address
 訪客互相看得到=visitors see each other
 用真的聲音聊天=talk with real voices
 碰 AI=touch AIs
+摸貓=pet the cat
 搬東西=move things
 `;

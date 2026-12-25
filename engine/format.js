@@ -1,7 +1,7 @@
 // 世界的共同格式 uan-world/1：檢查一份世界檔，並整理成引擎看得懂的樣子。
 // 瀏覽器、伺服器、AI 用的都是這一份。世界檔只有資料，沒有程式，所以走進別人的世界是安全的。
 
-import { checkHome, GUEST } from "./geo.js"; import { MORE } from "./makes.js";
+import { checkHome, GUEST, openGuests } from "./geo.js"; import { MORE } from "./makes.js";
 export const FORMAT = "uan-world/1";
 export const LIMIT = { things: 3000, parts: 20000, people: 6, waters: 6, media: 60, rooms: 12, lamps: 64 };
 
@@ -9,7 +9,7 @@ export const TIMES = ["dawn", "day", "dusk", "night"];
 export const SURFACES = ["grass", "sand", "snow", "stone"];
 export const EDGES = ["hills", "sea", "flat"];
 export const SHAPES = ["box", "ball", "cylinder", "cushion", "lathe", "tube", "slab", "wall", "roof", "text", "plant", "model"];
-export const LOOKS = ["plain", "wood", "floor", "board", "siding", "plaster", "stone", "tile", "brick", "cloth", "knit", "slab", "leaf", "shingle", "pantile", "rake", "taiji", "bark", "metal", "paper", "glass", "windows", "tower", "terrazzo"];
+export const LOOKS = ["plain", "wood", "floor", "board", "siding", "plaster", "stone", "tile", "brick", "cloth", "knit", "slab", "leaf", "shingle", "pantile", "rake", "taiji", "bark", "metal", "paper", "glass", "windows", "tower", "terrazzo", "nightlight", "weeklight", "weektower"];
 export const TONES = ["bell", "bowl", "fish", "drum", "bag"];
 export const DOES = ["open", "sit", "lie", "light", "sound", "show", "go", "read", "wear", "flow", "hold", "heat", "cool", "cast", "draw", "paint", "mirror", "fish", "grow", "board", "lift", "steam", "sing", "temple", "depart", "links", "chime", "music"];
 
@@ -102,7 +102,7 @@ export function check(raw) {
   const known = (o, list, p) => { for (const k of Object.keys(o)) if (!list.includes(k)) warn(p, `「${k}」不在格式裡，會被忽略`); };
 
   if (w.format !== FORMAT) err("format", `要寫 "${FORMAT}"`);
-  known(w, ["format", "name", "by", "about", "license", "cover", "spawn", "origin", "sky", "land", "materials", "makes", "things", "rooms", "people", "motions", "places", "meet", "home", "guests", "pets", "talks", "city"], "世界"); w.pets ??= []; if (!Array.isArray(w.pets) || w.pets.length > 4) { err("pets", "要是陣列，最多 4 隻"); w.pets = []; } w.pets.forEach((o, i) => { const p = `pets[${i}]`; if (!obj(o)) { err(p, "要是物件"); return; } known(o, ["id", "name", "is", "at", "turn"], p); if (typeof o.id !== "string" || !/^[\w-]{1,40}$/.test(o.id)) err(p + ".id", "要有英文或數字的 id"); if (o.is !== "貓") err(p + ".is", "現在只有「貓」"); text(o.name, 40, p + ".name"); if (!Array.isArray(o.at) || ![2, 3].includes(o.at.length) || !o.at.every(isNum)) err(p + ".at", "要是 [x, z] 或 [x, y, z]"); num(o.turn, -360, 360, p + ".turn"); }); w.guests ??= {}; if (!obj(w.guests)) { err("guests", "要是物件"); w.guests = {}; } known(w.guests, Object.keys(GUEST), "guests"); for (const k in GUEST) if (w.guests[k] !== undefined && typeof w.guests[k] !== "boolean") err("guests." + k, "要是 true 或 false"); if (w.home !== undefined) { const m = checkHome(w.home); if (m) err("home", m); }
+  known(w, ["format", "name", "by", "about", "license", "cover", "spawn", "origin", "sky", "land", "materials", "makes", "things", "rooms", "people", "motions", "places", "meet", "home", "guests", "pets", "talks", "city"], "世界"); w.pets ??= []; if (!Array.isArray(w.pets) || w.pets.length > 4) { err("pets", "要是陣列，最多 4 隻"); w.pets = []; } w.pets.forEach((o, i) => { const p = `pets[${i}]`; if (!obj(o)) { err(p, "要是物件"); return; } known(o, ["id", "name", "is", "at", "turn"], p); if (typeof o.id !== "string" || !/^[\w-]{1,40}$/.test(o.id)) err(p + ".id", "要有英文或數字的 id"); if (o.is !== "貓") err(p + ".is", "現在只有「貓」"); text(o.name, 40, p + ".name"); if (!Array.isArray(o.at) || ![2, 3].includes(o.at.length) || !o.at.every(isNum)) err(p + ".at", "要是 [x, z] 或 [x, y, z]"); num(o.turn, -360, 360, p + ".turn"); }); w.guests ??= openGuests(); if (!obj(w.guests)) { err("guests", "要是物件"); w.guests = {}; } known(w.guests, Object.keys(GUEST), "guests"); for (const k in GUEST) if (w.guests[k] !== undefined && typeof w.guests[k] !== "boolean") err("guests." + k, "要是 true 或 false"); if (w.home !== undefined) { const m = checkHome(w.home); if (m) err("home", m); }
   if (!w.name) err("name", "世界要有名字"); text(w.name, 60, "name"); text(w.by, 80, "by"); text(w.about, 2000, "about"); url(w.cover, "cover"); url(w.meet, "meet");
   if (w.origin !== undefined && (!Array.isArray(w.origin) || w.origin.length !== 2 || !w.origin.every((v) => isNum(v) && Math.abs(v) < 400))) err("origin", "要是 [x,z]"); w.spawn ??= {}; w.spawn.at ??= [0, 0]; if (!Array.isArray(w.spawn.at) || ![2, 3].includes(w.spawn.at.length) || !w.spawn.at.every(isNum)) err("spawn.at", "要是 [x, z] 或 [x, y, z]"); num(w.spawn.turn, -360, 360, "spawn.turn");
   const sky = w.sky ??= {}; pick(sky.time, [...TIMES, "real"], "sky.time"); pick(sky.weather, ["real"], "sky.weather"); sky.time ??= "day"; for (const k of ["cloud", "haze"]) num(sky[k], 0, 1, "sky." + k); num(sky.wind, 0, 2, "sky.wind");

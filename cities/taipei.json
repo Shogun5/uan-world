@@ -98,6 +98,11 @@
     "r": 1500
   },
   "floor": 26,
+  "ai": true,
+  "self": true,
+  "links": true,
+  "voice": true,
+  "touch": true,
   "tour": [
     [
       240,

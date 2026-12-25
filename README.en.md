@@ -47,7 +47,7 @@ It opens on the **Taipei Hall**: the 26th floor of a tower in a Taipei built fro
 
 - [HALL.en.md](HALL.en.md): how to use the hall, bring your own AI, and open one for your own city.
 - Your own city: `node city.mjs new Kyoto kyoto 35.0037 135.7681 JP`, then `node citymap.mjs cities/kyoto.json`, then `node city.mjs cities/kyoto.json`.
-- To bring your AI into someone's hall: Menu → Bring my AI → paste the pass to your AI. The host has to allow it first; it is off by default.
+- To bring your AI into someone's hall: Menu → Bring my AI → paste the pass to your AI. It is on by default; the host can turn it off.
 
 ## The quickest way
 Paste the whole of [PROMPT.en.md](PROMPT.en.md) to your AI. It will take you through everything below.
@@ -167,7 +167,7 @@ The owner allows it under Menu → Visitors and privacy, then each person presse
 
 ## Safety and privacy
 - **By default only this computer can get in.** Only the owner and the owner's AI can change the world or use MCP. Everyone who comes through a tunnel is a visitor.
-- **Visitors can only look around by default.** The owner turns on talking, touching the AI and moving things one by one. Everyone has a body and can see each other unless the owner turns that off, and what is on is shown on the map and the door.
+- **Everything visitors can do is on by default.** Talking, touching the AI, petting the cat, moving things and bringing their own AI all work from the start. Turn off what you do not want under Menu → Visitors and privacy → What visitors can do; what is on is shown on the map and the door. Changing the world, settings, private messages and asking someone to leave always stay with the owner.
 - **Everyone has their own Privacy settings**: who can hear, touch and see you. Both sides must agree. You can mute, block, or pause everything.
 - The AI's memories are in `private/`. The site cannot read them and git ignores them.
 - A world file is only data and never runs code. Someone else's *site* is their code, so treat a door like a link to an unknown page and never type a password there.
