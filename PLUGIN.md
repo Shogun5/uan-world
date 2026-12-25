@@ -24,6 +24,8 @@ private/plugins/我的外掛/
   "server": "server.mjs"
 }
 ```
+
+`settings` 也可以加 `"ttsFirst"`（網址）和 `"ttsFirstVoice"`：先用這個比較好的聲音，它忙或沒開時自動改用 `tts`。
 每一項都可以不寫。`on` 不是 `true` 就不載入。寫了 `brain`，叫醒 AI 只要 `node brain.mjs`。改完要關門再開。
 
 ## page.js：只出現在房主的畫面
