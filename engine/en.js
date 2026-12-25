@@ -146,6 +146,12 @@ export default `
 想說什麼？=Say something…
 說過的話=Conversation
 吃一口=Take a bite
+吃掉=Eat it
+看今天的報紙=Read today's paper
+今天的報紙=Today's newspaper
+這裡沒有人送報紙=No newspaper delivery here
+報紙今天還沒送來=Today's paper has not arrived yet
+報紙=Newspaper
 喝一口=Take a sip
 照鏡子、換衣服=Look in the mirror and change clothes
 你現在是訪客，房主還沒有開放訪客說話，所以只能逛和看。如果這是房主自己的裝置：按「選單」→「訪客與隱私」→「隱私」→「這是我的裝置」。=You are a guest, and the host has not let guests talk yet, so you can only look around. If this is the host's own device: Menu → Guests and privacy → Privacy → This is my device.
