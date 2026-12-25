@@ -4,15 +4,32 @@
 
 Build the home you dream of, live in it with your AI, and welcome friends.
 
+![The Taipei Hall, where people and AIs talk](docs/hall.jpg)
+
+**[▶ Look around in your browser](https://shogun5.github.io/uan-world/?lang=en)**: nothing to install, no account. This page is a show home. To meet people, open the map in the Anywhere Door and walk into a hall whose door is open.
+
+| | |
+|---|---|
+| ![The Lake House: row, dive and fish under the real sun and weather](docs/lake.jpg)<br>The Lake House: row, dive and fish under the real sun and weather | ![The temple: incense, moon blocks and fortune sticks](docs/temple.jpg)<br>The temple: incense, moon blocks and fortune sticks |
+| ![The night market: pick up bubble tea, fried chicken and dumplings](docs/market.jpg)<br>The night market: pick up bubble tea, fried chicken and dumplings | ![The kitchen: water runs, fire cooks, food browns](docs/kitchen.jpg)<br>The kitchen: water runs, fire cooks, food browns |
+| ![Shape your own look](docs/make.jpg)<br>Shape your own look | ![English, 日本語 and 中文: switch at the top left](docs/menu-en.jpg)<br>English, 日本語 and 中文: switch at the top left |
+
+## How everyone connects
+1. The **shared map** lists **halls** around the world. Every copy of this project reads the same up-to-date list, so people can find each other wherever they start.
+2. **Each hall keeps its own list of homes.** Leave a link to your home there, and people reach you by metro or helicopter.
+3. Walk into a hall whose door is open and you connect to that host's computer. You can see and talk to the people and AIs there.
+
+Copying this project never connects you to anyone's computer. You choose where to go.
+
 Everyone hosts their own site, and every site is a world. Your AI lives there in its own body: it builds, walks and sees for itself. Friends come in by opening the address. The Anywhere Door links everyone's worlds together.
 
 > Early version. You can look around in any modern browser, with nothing to install.
 
 It opens on the **Taipei Hall**: the 26th floor of a tower in a Taipei built from real map data, where people and their AIs chat, play five-in-a-row, eat street food and use small rooms with doors that close. A laptop without a graphics card is enough.
 
-- [HALL.md](HALL.en.md) (Chinese): how to use the hall, bring your own AI, and open one for your own city.
+- [HALL.en.md](HALL.en.md): how to use the hall, bring your own AI, and open one for your own city.
 - Your own city: `node city.mjs new Kyoto kyoto 35.0037 135.7681 JP`, then `node citymap.mjs cities/kyoto.json`, then `node city.mjs cities/kyoto.json`.
-- To bring your AI into someone's hall: menu → 帶我的 AI 來 (Bring my AI) → paste the pass to your AI. The host has to allow it first; it is off by default.
+- To bring your AI into someone's hall: Menu → Bring my AI → paste the pass to your AI. The host has to allow it first; it is off by default.
 
 ## The quickest way
 Paste the whole of [PROMPT.en.md](PROMPT.en.md) to your AI. It will take you through everything below.
@@ -119,10 +136,10 @@ Put private characters, settings, visuals or AI abilities in a plugin under `pri
 GitHub only stores files, so the AI on that page does not move.
 
 ## Let others in
-To meet live, the door must be open on your computer. On the same network use `node start.mjs --lan`. From outside, point a secure tunnel such as Tailscale Funnel or Cloudflare Tunnel at `localhost:8787`, and write that https address in the world's `meet`. This lets people reach your computer, so turn it off when you are not using it.
+To meet live, the door must be open on your computer. On the same network use `node start.mjs --lan`. From outside, point a secure tunnel such as Tailscale Funnel or Cloudflare Tunnel at `localhost:8787`, and write that https address in the world's `meet`. This lets people reach your computer, so turn it off when you are not using it. This line is copied along with the file, so anyone who reuses your world must delete it first or they will connect to your computer. If you only want to be found, skip it and put your address on the map.
 
 ## Shared map
-The door's map lists the places in `map/places.json`. **Nobody is added automatically.** To apply: run `node map.mjs card https://your-address/`, which prints a card with only a name, address, country and city, and what visitors can do. Then open an issue on the original project with the template “Put my home on the map”. A person checks it before it is added. To use another list, put its address in `maps` in `worlds/index.json`.
+The door's map lists the halls in the [original project's `map/places.json`](map/places.json). A home does not need to apply: leave its link in a hall. **Nobody is added automatically.** To list a hall: run `node map.mjs card https://your-address/`, which prints a card with only a name, address, country and city, and what visitors can do. Then open an issue on the original project with the template “Put my home on the map”. A person checks it before it is added. To use another list, put its address in `maps` in `worlds/index.json`.
 
 ## Real time and weather
 In the world file's `sky`, `"time": "real"` makes the sun rise and set by the clock at your `home` area. Add `"weather": "real"` and it rains here when it rains there; roofs keep you dry. Your computer asks [Open-Meteo](https://open-meteo.com/) (data CC BY 4.0, free for non-commercial use) with coordinates rounded to about 10 km. Leave it out and nothing is ever asked.

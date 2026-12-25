@@ -5,7 +5,8 @@
    "to": "worlds/lake/world.json",
    "home": {
     "country": "TW",
-    "city": "南投縣"
+    "city": "臺北市",
+    "area": "陽明山"
    }
   },
   {
@@ -30,7 +31,7 @@
   }
  ],
  "maps": [
-  "map/places.json"
+  "https://shogun5.github.io/uan-world/map/places.json"
  ],
  "home": "worlds/taipei/world.json"
 }

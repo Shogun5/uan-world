@@ -49,7 +49,7 @@ node start.mjs
 
 Then get an https address (see “Let others in” in the [README](README.en.md)) and choose what visitors can do under Menu → Visitors and privacy.
 
-With GitHub Pages only and no front desk, people can still look around and see the real weather, but cannot see each other or talk. Write `"meet": "https://your-front-desk/"` in the world file to keep the page on GitHub and meet at your front desk.
+With GitHub Pages only and no front desk, people can still look around and see the real weather, but cannot see each other or talk. Write `"meet": "https://your-front-desk/"` in the world file to keep the page on GitHub and meet at your front desk. This line is copied along with the file, so anyone who reuses your world must delete it first or they will connect to your computer. If you only want to be found, skip it and put your address on the map.
 
 **How much data it uses** (measured in Taipei): about 22 MB the first time someone opens it, 0.4 MB an hour standing still, 5 MB an hour next to two walking AIs. Real voices use about 58 MB an hour for each speaker and each listener. Songs come from YouTube, not from your computer.
 
