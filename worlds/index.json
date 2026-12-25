@@ -1,0 +1,36 @@
+{
+ "worlds": [
+  {
+   "name": "湖邊的家",
+   "to": "worlds/lake/world.json",
+   "home": {
+    "country": "TW",
+    "city": "南投縣"
+   }
+  },
+  {
+   "name": "台北交誼廳",
+   "to": "worlds/taipei/world.json",
+   "home": {
+    "country": "TW",
+    "city": "臺北市",
+    "area": "信義區",
+    "hello": "歡迎來台北！進來坐，吃點東西，認識新朋友。"
+   },
+   "guests": {
+    "say": true,
+    "touch": false,
+    "move": true,
+    "seen": true,
+    "ai": false,
+    "self": false,
+    "links": false
+   },
+   "hall": true
+  }
+ ],
+ "maps": [
+  "map/places.json"
+ ],
+ "home": "worlds/taipei/world.json"
+}

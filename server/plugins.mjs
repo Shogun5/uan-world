@@ -1,0 +1,19 @@
+// 只屬於房主的外掛：private/plugins/<名字>/plugin.json。永遠不上傳，更新萬境也不會動到。寫法在 PLUGIN.md。
+// 外掛是程式，權限和你自己執行的程式一樣大：只放你信任的。沒有 plugin.json 或 on 不是 true 就不會載入。
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const obj = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+// 只讀設定，不執行任何程式。壞掉的外掛跳過，不影響其他的
+export function readPlugins(root, log = () => {}) { const base = path.join(root, "private", "plugins"), L = []; let names = []; try { names = fs.readdirSync(base, { withFileTypes: true }).filter((d) => d.isDirectory() && /^[\p{L}\p{N}_-]{1,40}$/u.test(d.name)).map((d) => d.name).sort(); } catch {}
+  for (const id of names) { const dir = path.join(base, id); let text; try { text = fs.readFileSync(path.join(dir, "plugin.json"), "utf8"); } catch { continue; } try { const c = obj(JSON.parse(text.replace(/^\ufeff/, ""))); if (c.on === true) L.push({ id, dir, name: String(c.name ?? id).slice(0, 40), ...Object.fromEntries(["settings", "brain", "worlds"].map((k) => [k, obj(c[k])])), page: c.page, server: c.server, files: obj(c.files) }); } catch (e) { log(`外掛「${id}」的 plugin.json 讀不懂，先跳過：${e.message}`); } } return L; }
+// 外掛只能用自己資料夾裡的檔案
+const inside = (p, f, ext) => { if (typeof f !== "string" || !ext.test(f)) return null; try { const d = fs.realpathSync(p.dir), q = fs.realpathSync(path.join(p.dir, f)); return q.startsWith(d + path.sep) && fs.statSync(q).isFile() ? q : null; } catch { return null; } };
+export const merged = (L, k) => Object.assign({}, ...L.map((p) => p[k]));
+export function createPlugins(root, log = () => {}) { const list = readPlugins(root, log), tools = new Map(), stops = []; let ready;
+  return { list, settings: merged(list, "settings"), bodies: (w) => Object.assign({}, ...readPlugins(root).map((p) => obj(obj(Object.hasOwn(p.worlds, w) ? p.worlds[w] : {}).bodies))),
+    pages: () => list.filter((p) => inside(p, p.page, /\.m?js$/)).map(({ id, name }) => ({ id, name })),
+    page(id) { const p = list.find((q) => q.id === id), f = p && inside(p, p.page, /\.m?js$/); return f ? fs.readFileSync(f) : null; },
+    // 外掛的畫面要用的檔案：plugin.json 的 files 寫「名字: 資料夾或檔案」，只讀得到裡面的東西
+    file(id, rel) { const p = list.find((q) => q.id === id); if (!p || typeof rel !== "string" || rel.length > 300) return null; const i = rel.indexOf("/"), k = i < 0 ? rel : rel.slice(0, i), base = Object.hasOwn(p.files, k) ? p.files[k] : null; if (typeof base !== "string") return null; try { const d = fs.realpathSync(path.resolve(p.dir, base)), q = i < 0 ? d : fs.realpathSync(path.join(d, rel.slice(i + 1))); if (i >= 0 && !q.startsWith(d + path.sep)) return null; const s = fs.statSync(q); return s.isFile() && s.size < 300e6 ? { path: q, size: s.size } : null; } catch { return null; } },
+    load(ctx) { return ready ??= (async () => { for (const p of list) { if (!p.server) continue; const f = inside(p, p.server, /\.m?js$/); if (!f) { log(`外掛「${p.name}」找不到 ${p.server}`); continue; } try { const r = obj(await (await import(pathToFileURL(f))).default?.({ ...ctx, dir: p.dir, log: (m) => log(`〔${p.name}〕${m}`) })); for (const t of r.tools ?? []) { if (!/^my_[a-z0-9_]{1,40}$/.test(t?.name ?? "") || typeof t.run !== "function" || tools.has(t.name)) { log(`外掛「${p.name}」的能力 ${t?.name} 沒有收：名字要用 my_ 開頭、不能重複，而且要有 run`); continue; } tools.set(t.name, t); } if (typeof r.stop === "function") stops.push(r.stop); } catch (e) { log(`外掛「${p.name}」載入失敗，先不用它：${e.message}`); } } if (list.length) log("外掛：" + list.map((p) => p.name).join("、")); })(); },
+    tools: () => [...tools.values()].map((t) => ({ name: t.name, description: String(t.description ?? ""), inputSchema: t.inputSchema ?? { type: "object", properties: {} }, _meta: { daily: t.daily === true } })), run: (n) => tools.get(n)?.run,
+    stop() { for (const f of stops.splice(0)) try { f(); } catch {} } }; }

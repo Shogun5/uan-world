@@ -1,0 +1,46 @@
+// 真的天空：月亮、行星、亮星此刻在哪裡。照世界檔 home 的地區算；網頁拿來畫，伺服器拿來告訴 AI。純算式，不連網路。
+import { place, sunAt } from "./geo.js";
+const D = Math.PI / 180, { sin, cos, atan2, asin, hypot, sqrt } = Math, days = (t) => t / 864e5 - 10957.5, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), step = (v, a, b) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const where = (h, t) => place(h) ?? [24, -new Date(t).getTimezoneOffset() / 4], ecl = 23.439 * D;
+// 亮星：赤經（時）、赤緯（度）、星等、顏色（1 偏紅，-1 偏藍）
+export const STARS = [[5.919,7.41,.5,1],[5.242,-8.2,.1,-1],[5.418,6.35,1.6],[5.533,-.3,2.2],[5.604,-1.2,1.7],[5.679,-1.94,1.8],[5.796,-9.67,2.1],[6.752,-16.72,-1.46,-1],[6.378,-17.96,2],[6.977,-28.97,1.5],[7.14,-26.39,1.8],[7.655,5.22,.4],[4.599,16.51,.9,1],[5.438,28.61,1.65],[3.791,24.1,2.9],[3.772,24.11,3.7],[3.763,24.37,3.9],[3.819,24.05,3.6],[5.278,46,.1],[5.992,44.95,1.9],[7.577,31.89,1.6],[7.755,28.03,1.1,.5],[6.629,16.4,1.9],[6.399,-52.7,-.7],[10.139,11.97,1.4],[10.333,19.84,2],[11.818,14.57,2.1],[11.062,61.75,1.8,.4],[11.031,56.38,2.4],[11.897,53.69,2.4],[12.257,57.03,3.3],[12.9,55.96,1.8],[13.399,54.93,2.2],[13.792,49.31,1.9],[2.53,89.26,2],[14.845,74.16,2.1,.5],[.675,56.54,2.2],[.153,59.15,2.3],[.945,60.72,2.5],[1.43,60.24,2.7],[1.907,63.67,3.4],[3.405,49.86,1.8],[3.136,40.96,2.1],[2.12,23.46,2],[.14,29.09,2.1],[1.162,35.62,2.1],[2.065,42.33,2.2],[14.261,19.18,-.05,.7],[13.42,-11.16,1,-1],[15.578,26.71,2.2],[16.49,-26.43,1,1],[16.005,-22.62,2.3],[16.09,-19.8,2.6],[17.56,-37.1,1.6],[17.622,-43,1.9],[18.402,-34.38,1.8],[18.921,-26.3,2.05],[18.35,-29.83,2.7],[19.043,-29.88,2.6],[18.615,38.78,0,-1],[20.69,45.28,1.25],[20.37,40.26,2.2],[19.512,27.96,3],[19.846,8.87,.8],[22.96,-29.62,1.2],[1.628,-57.24,.5,-1],[23.063,15.21,2.5],[23.079,28.08,2.4],[.22,15.18,2.8],[12.443,-63.1,.8],[12.795,-59.69,1.25],[12.519,-57.11,1.6,1],[12.252,-58.75,2.8],[14.66,-60.83,-.3],[14.064,-60.37,.6],[12.263,-17.54,2.6],[12.573,-23.4,2.65],[12.498,-16.52,2.9],[12.169,-22.62,3]];
+export const eqDir = (ra, dec) => [cos(dec) * cos(ra), cos(dec) * sin(ra), sin(dec)];
+// 赤道座標 → 這個世界（x 東、y 上、z 南）；一列一列排
+export function frame(h, now = Date.now()) { const [lat, lon] = where(h, now), f = lat * D, s = ((280.46062 + 360.98564737 * days(now) + lon) % 360) * D; return [-sin(s), cos(s), 0, cos(f) * cos(s), cos(f) * sin(s), sin(f), sin(f) * cos(s), sin(f) * sin(s), -cos(f)]; }
+export const turn = (m, [x, y, z]) => [m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z];
+const ecEq = (x, y, z) => { const r = hypot(x, y, z); return [x / r, (y * cos(ecl) - z * sin(ecl)) / r, (y * sin(ecl) + z * cos(ecl)) / r]; };
+export const fromAz = (el, az) => [sin(az * D) * cos(el * D), sin(el * D), -cos(az * D) * cos(el * D)], elAz = (v) => ({ el: asin(clamp(v[1], -1, 1)) / D, az: (atan2(v[0], -v[2]) / D + 360) % 360 });
+const moonEq = (now) => { const n = days(now), L = (218.316 + 13.176396 * n) * D, M = (134.963 + 13.064993 * n) * D, F = (93.272 + 13.22935 * n) * D, S = (357.529 + .98560028 * n) * D, E = (297.85 + 12.190749 * n) * D, l = L + (6.289 * sin(M) + 1.274 * sin(2 * E - M) + .658 * sin(2 * E) - .186 * sin(S)) * D, b = 5.128 * sin(F) * D; return ecEq(cos(b) * cos(l), cos(b) * sin(l), sin(b)); };
+// 軌道：昇交點、傾角、近日點、半長軸、離心率、平近點角（各加上每天的變化）；誤差遠小於一度
+const ORB = [["金星", 76.6799, 2.4659e-5, 3.3946, 54.891, 1.38374e-5, .72333, .006773, 48.0052, 1.6021302244, -4.1], ["火星", 49.5574, 2.11081e-5, 1.8497, 286.5016, 2.92961e-5, 1.523688, .093405, 18.6021, .5240207766, .2], ["木星", 100.4542, 2.76854e-5, 1.303, 273.8777, 1.64505e-5, 5.20256, .048498, 19.895, .0830853001, -2.2], ["土星", 113.6634, 2.3898e-5, 2.4886, 339.3939, 2.97661e-5, 9.55475, .055546, 316.967, .0334442282, .7]];
+const kepler = (a, e, M) => { M = (M % 360) * D; let E = M + e * sin(M); for (let i = 0; i < 5; i++) E -= (E - e * sin(E) - M) / (1 - e * cos(E)); const x = a * (cos(E) - e), y = a * sqrt(1 - e * e) * sin(E); return [atan2(y, x), hypot(x, y)]; };
+export function planets(now = Date.now()) { const d = now / 864e5 - 10956, ws = 282.9404 + 4.70935e-5 * d, [vs, rs] = kepler(1, .016709, 356.047 + .9856002585 * d), sx = rs * cos(vs + ws * D), sy = rs * sin(vs + ws * D); return ORB.map(([name, N0, N1, i0, w0, w1, a, e, M0, M1, mag]) => { const [v, r] = kepler(a, e, M0 + M1 * d), N = (N0 + N1 * d) * D, i = i0 * D, u = v + (w0 + w1 * d) * D; return { name, mag, eq: ecEq(r * (cos(N) * cos(u) - sin(N) * sin(u) * cos(i)) + sx, r * (sin(N) * cos(u) + cos(N) * sin(u) * cos(i)) + sy, r * sin(u) * sin(i)) }; }); }
+// 世界檔的天空 → 此刻的樣子。time 寫死的世界，太陽月亮停在那個時候，星星還是真的
+export const FIXED = { dawn: [9, 62], day: [48, 25], dusk: [5.5, -28], night: [31, 18] };
+export function skyNow(sky, h, now = Date.now(), t = sky?.time) {
+  const m = frame(h, now), real = t === "real" || !FIXED[t]; let sun, moon;
+  if (real) { const s = sunAt(h, now); sun = { ...s, az: (s.az + 360) % 360, dir: fromAz(s.el, s.az) }; const dir = turn(m, moonEq(now)); moon = { ...elAz(dir), dir, lit: (1 - (dir[0] * sun.dir[0] + dir[1] * sun.dir[1] + dir[2] * sun.dir[2])) / 2 }; }
+  else { const [el, a] = FIXED[t], az = (180 - a + 360) % 360, dir = fromAz(el, az); if (t === "night") { moon = { el, az, dir, lit: 1 }; sun = { el: -40, az: (az + 180) % 360, dir: dir.map((v) => -v), morning: false, name: t }; } else { sun = { el, az, dir, morning: t === "dawn", name: t }; moon = { el: -40, az: 0, dir: [0, -1, 0], lit: 0 }; } }
+  return { real, m, sun, moon, dark: step(-sun.el, 1, 11), glow: step(-sun.el, 4.5, 11) * step(moon.el, -1, 8) * (.06 + .94 * moon.lit ** 1.6) };
+}
+// ── 以下是告訴 AI 的話：只說看得到的，不說該有什麼感覺 ──
+const SIDE = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"], side = (az) => SIDE[Math.round(az / 45) % 8] + "邊", high = (el) => el > 65 ? "快到頭頂" : el > 35 ? "高高的" : el > 15 ? "半空中" : "低低的", aim = (p) => `turn ${Math.round((540 - p.az) % 360)}、up ${Math.round(p.el)}`;
+const SHAPE = [["三顆排成一直線的亮星，四角各有一顆（獵戶座）", 5.6, -1], ["整片天空最亮的一顆星，白裡帶藍（天狼星）", 6.752, -16.7], ["一小團擠在一起的星（昴宿）", 3.79, 24.1], ["一顆橘紅色的亮星（畢宿五）", 4.6, 16.5], ["七顆排成勺子（北斗七星）", 12.4, 56], ["五顆排成 W（仙后座）", 1, 60], ["一長串彎成鉤子，中間一顆紅的（天蠍座）", 16.8, -32], ["三顆很亮的星圍成大三角（夏季大三角）", 19.6, 29], ["四顆排成十字（南十字）", 12.45, -60], ["一顆橘色的亮星（大角星）", 14.26, 19.2], ["一顆黃白色的亮星（五車二）", 5.28, 46], ["一對並排的星（雙子座）", 7.67, 30], ["像倒過來的問號（獅子座）", 10.3, 17], ["一顆一直不動的星（北極星）", 2.53, 89.26]];
+export const moonShape = (l) => l > .96 ? "圓圓的" : l > .6 ? "大半亮著" : l > .35 ? "半個" : "彎彎細細的";
+export const phase = (s) => s.sun.el > 14 ? 4 : s.sun.el > -.8 ? 3 : s.sun.el > -6 ? 2 : s.sun.el > -13 ? 1 : 0;
+const moonUp = (s, cloud) => s.moon.el > 3 && s.moon.lit > .04 && cloud < .85;
+// 一句話：現在的天色
+export function short(s, cloud = .3, roofed = false) { const p = phase(s), a = s.sun.morning, day = p === 4 ? "白天" : p === 3 ? a ? "清晨，太陽剛出來不久" : "黃昏，太陽低低的" : p === 2 ? a ? "天快亮了" : "太陽下山了，天還有一點亮" : p === 1 ? a ? "東邊有一點點亮" : "天快全黑了" : "夜晚"; return day + (!roofed && p > 2 && s.sun.el > 10 && cloud < .5 ? "，太陽曬在身上暖暖的" : "") + (!roofed && p < 3 && moonUp(s, cloud) ? `，${side(s.moon.az)}有月亮，${moonShape(s.moon.lit)}` : ""); }
+// 風吹在身上：從哪邊來、多大（只有在外面）
+export const breeze = (air, roofed) => !air || roofed || !(air.wind > .8) ? "" : `${air.from === undefined ? "" : "從" + side(air.from) + "來的"}${air.wind > 10 ? "強風，頭髮和衣服被吹得一直飄，站著要用力" : air.wind > 5.5 ? "風撲在臉上，頭髮被吹起來" : air.wind > 2.5 ? "風吹在臉上，涼涼的" : "微風，輕輕碰到臉"}`;
+// 抬頭仔細看
+export function gaze(s, cloud = .3, roofed = false, now = Date.now(), air = null) {
+  if (roofed) return `${short(s, cloud, true)}。你頭上有屋頂，看不到天空；走到外面再抬頭。`;
+  const L = [short(s, cloud) + "。"], p = phase(s); if (cloud > .85) L.push("雲很厚，把天空都遮住了。" + (p > 2 ? `太陽躲在雲後面，${side(s.sun.az)}${high(s.sun.el).replace(/的$/, "")}的地方比較亮（${aim(s.sun)}）。` : p > 0 ? `${side(s.sun.az)}比較亮。` : "")); else if (cloud > .4) L.push("有些雲，天空一塊一塊地露出來。"); if (air?.wind > 2.5 && air.from !== undefined && cloud > .15) L.push(`雲往${side((air.from + 180) % 360)}慢慢流過去。`);
+  if (p > 2 && cloud < .85) L.push(`太陽在${side(s.sun.az)}，${high(s.sun.el)}。`);
+  if (moonUp(s, cloud)) L.push(`月亮在${side(s.moon.az)}，${high(s.moon.el)}，${moonShape(s.moon.lit)}${p > 3 ? "，白白淡淡的" : ""}（${aim(s.moon)}）。`);
+  if (p < 3 && cloud < .85) { const pl = planets(now).filter((q) => q.name !== "土星" || p < 2).map((q) => ({ t: `一顆很亮、不會閃的${q.name === "火星" ? "橘紅色的" : ""}星（${q.name}）`, ...elAz(turn(s.m, q.eq)) })), st = p < 2 ? SHAPE.map(([t, ra, dec]) => ({ t, ...elAz(turn(s.m, eqDir(ra * 15 * D, dec * D))) })) : []; const up = [...pl, ...st].filter((q) => q.el > 10).slice(0, 7); L.push(up.length ? "看得到：" + up.map((q) => `${side(q.az)}${high(q.el)}，${q.t}（${aim(q)}）`).join("；") + "。" : "還看不到星星。"); if (p === 0 && s.moon.lit * step(s.moon.el, 0, 10) < .3 && cloud < .3) L.push("一條淡淡的光帶橫過天空（銀河）。"); }
+  return L.join("");
+}
+// 天色變了：和上一次比，有變才說一句；沒有就回空字串
+export function change(a, b, cloud = .3) { const p = phase(a), q = phase(b), clear = cloud < .85; if (p !== q) { const up = q > p; return up ? ["", clear ? "東邊的天空有一點點亮了" : "天有一點點亮了", "天亮了，太陽還沒出來", clear ? "太陽出來了" : "天整個亮了", ""][q] : ["天全黑了" + (clear ? "，星星很多" : ""), clear ? "天快黑了，亮的星星出來了" : "天快黑了", clear ? "太陽下山了，天還有一點亮" : "天色慢慢變暗", clear ? "太陽變低了，光變成金黃色" : "", ""][q]; } return q < 4 && clear && a.moon.el <= 3 && b.moon.el > 3 && b.moon.lit > .04 ? `月亮從${side(b.moon.az)}升起來了，${moonShape(b.moon.lit)}` : ""; }

@@ -1,0 +1,1 @@
+{"type":"module","name":"uan-world","version":"0.1.0","license":"Apache-2.0","private":true,"scripts":{"start":"node start.mjs","test":"node server/test.mjs"},"engines":{"node":">=20"}}

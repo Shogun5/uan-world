@@ -1,0 +1,5 @@
+// 問 Open-Meteo（CC BY 4.0，非商業免費，不用金鑰）現在的天氣。伺服器和純靜態網站共用；只送出大概的座標（約 10 公里）
+import { place } from "./geo.js";
+const num = (v, a, b, d) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+export const near10 = (home) => place(home)?.map((v) => Math.round(v * 10) / 10) ?? null;
+export async function ask(at, url = "https://api.open-meteo.com/v1/forecast") { const r = await fetch(`${url}?latitude=${at[0]}&longitude=${at[1]}&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,rain,showers,snowfall&wind_speed_unit=ms`, { signal: AbortSignal.timeout(8000), redirect: "error", credentials: "omit", referrerPolicy: "no-referrer" }); if (!r.ok) return null; const c = JSON.parse((await r.text()).slice(0, 20000)).current; return { temp: Math.round(num(c.temperature_2m, -80, 60, 20)), cloud: num(c.cloud_cover, 0, 100, 40) / 100, wind: num(c.wind_speed_10m, 0, 60, 3), from: Math.round(num(c.wind_direction_10m, 0, 360, 45)), rain: num((c.rain ?? 0) + (c.showers ?? 0), 0, 60, 0), snow: num(c.snowfall, 0, 30, 0) }; }

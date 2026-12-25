@@ -1,0 +1,4 @@
+// 歌的網址：只認 YouTube，只拿出 11 個字的影片代號。瀏覽器和伺服器共用。
+export function ytId(v) { const s = String(v ?? "").trim(); if (/^[\w-]{11}$/.test(s)) return s; let u; try { u = new URL(/^https?:/i.test(s) ? s : "https://" + s); } catch { return null; } const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ""), id = h === "youtu.be" ? u.pathname.slice(1).split("/")[0] : h === "youtube.com" || h === "youtube-nocookie.com" ? u.searchParams.get("v") ?? /^\/(?:embed|shorts|live)\/([\w-]{11})/.exec(u.pathname)?.[1] : null; return id && /^[\w-]{11}$/.test(id) ? id : null; }
+export const clean = (s, n = 80) => String(s ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+export const findUrl = (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(clean(q, 60) + " 卡拉OK 伴奏");

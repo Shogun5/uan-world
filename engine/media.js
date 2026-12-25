@@ -1,0 +1,6 @@
+// 自己的圖和影片。只存在這台電腦的瀏覽器裡；如果是在自己的電腦開世界，主人換的圖會直接存進世界的資料夾。
+const open = () => new Promise((ok, no) => { const r = indexedDB.open("uan-world", 1); r.onupgradeneeded = () => r.result.createObjectStore("media"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const run = async (mode, fn) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction("media", mode), r = fn(t.objectStore("media")); t.oncomplete = () => { ok(r.result); d.close(); }; t.onerror = () => no(t.error); }); };
+export const mine = { get: (k) => run("readonly", (s) => s.get(k)).catch(() => null), put: (k, v) => run("readwrite", (s) => s.put(v, k)), del: (k) => run("readwrite", (s) => s.delete(k)) };
+export const KINDS = { picture: { accept: "image/png,image/jpeg,image/webp,image/avif,image/gif", max: 30e6 }, video: { accept: "video/mp4,video/webm", max: 500e6 } };
+export function choose(kind) { return new Promise((ok) => { const f = document.createElement("input"); f.type = "file"; f.accept = KINDS[kind].accept; f.style.display = "none"; f.id = "pickfile"; document.getElementById("pickfile")?.remove(); document.body.append(f); f.onchange = () => { const v = f.files[0]; f.remove(); ok(v ?? null); }; f.oncancel = () => { f.remove(); ok(null); }; f.click(); }); }

@@ -1,0 +1,39 @@
+UAN World 萬境
+Copyright 2026 UAN World 萬境的作者
+
+本專案以 Apache License 2.0 開放，全文見 LICENSE.txt。
+可以自由使用、修改、分享，也可以用在商業上。條件是：
+1. 註明來源：把程式放上自己的網站或再分享時，NOTICE.txt 和 LICENSE.txt 要一起附上。
+   也請在網站或說明裡寫「使用 UAN World 萬境」，讓別人找得到。
+2. 改過的檔案，要寫明你改過。
+你自己蓋的世界、人物和照片屬於你，授權由你在 world.json 的 license 決定。
+
+══ 萬境用到的別人的東西（都允許修改和分享，只要附上這份說明）══
+
+1. GNM 全身人物模型（Google），Apache License 2.0。
+   人物的基本身體、臉部變化、表情和骨架由它來。我們改過：左右對稱、挑選部分變化、改成網頁格式。
+2. MediaPipe 臉部偵測（Google），Apache License 2.0。照片變臉型時用它找臉部的點。沒有修改。
+3. three.js，MIT License，Copyright © 2010-2026 three.js authors。負責畫面。
+4. Rapier 物理引擎（Dimforge），Apache License 2.0。負責重量和碰撞，授權原文在 engine/vendor/rapier/LICENSE。沒有修改。
+
+木屋、湖、廟、練武場、衣服、頭髮、材質和聲音都是用程式做出來的，沒有用別人的素材。
+
+5. Draco 解壓縮器（Google，Apache License 2.0），在 engine/vendor/draco/。負責讀壓縮過的模型。沒有修改。
+
+6. 城市地圖（cities/*.map.json、worlds/<城市>/city.json）：© OpenStreetMap contributors，
+   Open Database License (ODbL) 1.0，https://www.openstreetmap.org/copyright
+   用在窗外和街上的樓房輪廓、道路、公園、河。這些地圖檔維持 ODbL：改過再分享，也要用 ODbL 並註明來源。
+   程式本身仍是 Apache License 2.0。大樓的外觀、店面和地標外形是自己做的，只是大概的樣子。
+7. 真的天氣來自 Open-Meteo（https://open-meteo.com/），CC BY 4.0，非商業免費。
+
+── 籤詩與 YouTube ──
+天上聖母六十甲子籤：台灣廟宇流傳的古詩，屬公有領域，文字對照中文維基文庫〈天上聖母六十甲子籤〉。白話是本專案自己寫的。廟的造型是自製的，不是複製任何一間真實的廟。
+卡拉OK 使用 YouTube 的嵌入播放器。影片與歌曲的權利屬於原作者；使用時適用 YouTube 服務條款 https://www.youtube.com/t/terms 與 Google 隱私權政策 https://policies.google.com/privacy 。本專案不含任何歌曲。
+
+── three.js 的授權原文（MIT）──
+Copyright © 2010-2026 three.js authors
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+── GNM 與 MediaPipe 的授權原文（Apache 2.0）──

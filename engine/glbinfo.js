@@ -1,0 +1,6 @@
+// 看一個 .glb 能不能當人物：只看檔頭，不執行任何東西。純 JS，測試也會用。
+export const MAX = 60e6, FACES = 300000;
+export function glbInfo(buf) { const bad = (m) => { throw new Error(m); }, d = new DataView(buf); if (buf.byteLength > MAX) bad(`檔案有 ${Math.round(buf.byteLength / 1e6)} MB，太大了，要在 60 MB 以下`); if (buf.byteLength < 20 || d.getUint32(0, true) !== 0x46546c67) bad("這不是 GLB 檔。匯出時請選 GLB（不是 FBX、OBJ 或 STL）"); const n = d.getUint32(12, true); if (d.getUint32(4, true) !== 2 || d.getUint32(16, true) !== 0x4e4f534a || 20 + n > buf.byteLength) bad("這個 GLB 檔壞了或版本太舊，請重新匯出");
+  let j; try { j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))); } catch { bad("這個 GLB 檔讀不出來，請重新匯出"); } for (const o of [...(j.images ?? []), ...(j.buffers ?? [])]) if (o.uri !== undefined && !/^data:/i.test(o.uri)) bad("這個檔案會去連外面的東西，為了安全不能用。匯出時請把貼圖包在 GLB 裡");
+  const zip = (j.extensionsRequired ?? []).find((e) => /meshopt|basisu/i.test(e)); if (zip) bad("這個檔案用了這裡不支援的壓縮，請匯出沒有壓縮的 GLB"); if (!j.skins?.length) bad("這個人物還沒有骨架。在 Tripo 先綁骨架（選人形、Mixamo），再匯出 GLB");
+  let faces = 0; for (const m of j.meshes ?? []) for (const p of m.primitives ?? []) faces += Math.floor((j.accessors?.[p.indices ?? p.attributes?.POSITION]?.count ?? 0) / 3); if (faces > FACES) bad(`有 ${Math.round(faces / 1e4)} 萬個面，太多了，會很卡。請減到 30 萬以下，五萬最順`); return { faces, mb: buf.byteLength / 1e6, heavy: faces > 80000 }; }

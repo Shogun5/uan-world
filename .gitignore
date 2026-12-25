@@ -1,0 +1,15 @@
+# 這些永遠不上傳：AI 的記憶、復原用的備份、金鑰
+private/
+.uan/
+.env*
+*.local.json
+*.jsonl
+*.pem
+*.key
+*.log
+*.db
+*.sqlite*
+*.tmp
+node_modules/
+.DS_Store
+Thumbs.db

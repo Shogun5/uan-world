@@ -1,0 +1,24 @@
+name: 把我的家放上地圖 / Put my home on the map
+description: 申請把自己的世界放進共用地圖 / Ask to list your world on the shared map
+title: "[map] "
+labels: [map]
+body:
+  - type: textarea
+    id: card
+    attributes:
+      label: 卡片 / Card
+      description: 在自己的資料夾執行 `node map.mjs card https://你的網址/`，把印出來的內容貼在這裡。 / Run `node map.mjs card https://your-address/` in your folder and paste what it prints.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: 確認 / Please confirm
+      options:
+        - label: 這是我自己的世界，我同意公開名字、網址和大概的地區。 / This is my own world, and I agree to publish its name, address and rough area.
+          required: true
+        - label: 沒有寫地址、電話或真實姓名。 / It has no street address, phone number or real name.
+          required: true
+        - label: 裡面沒有有版權的素材，也適合一般大眾看。 / It uses no copyrighted material without permission and is suitable for the general public.
+          required: true
