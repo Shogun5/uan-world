@@ -1,3 +1,5 @@
+<img src="icons/logo-side.png" alt="UAN World" width="460">
+
 # UAN World
 
 [中文](README.md) · [English](README.en.md)

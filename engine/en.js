@@ -85,6 +85,12 @@ export default `
 訪客與隱私=Visitors and privacy
 系統=System
 操作說明=How to play
+裝成 App=Install as an app
+放到桌面，下次一點就進來=Put it on your home screen
+按瀏覽器的「分享」，再選「加入主畫面」=Tap Share in your browser, then Add to Home Screen
+按瀏覽器右上角的選單，再選「安裝」或「加到主畫面」=Open your browser menu, then choose Install or Add to Home screen
+裝好了，桌面上會多一個 UAN World=Installed. UAN World is now on your home screen
+這次先不裝=Not installed this time
 一樓=1st floor
 二樓=2nd floor
 三樓=3rd floor
