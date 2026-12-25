@@ -51,7 +51,7 @@ export function createThings(scene, house, ctx) {
 
   function build(world) { clear(); const cells = new Map(), my = gen;
     for (const b of world.built) { seed(b.id); const y = b.at.length === 3 ? b.at[1] : ctx.ground0(b.at[0], b.at.at(-1)), at = [b.at[0], y, b.at.at(-1)], s = b.scale ?? 1, ry = (b.turn ?? 0) * RAD, m0 = M4(at, ry, 0, 0, s), t = { ...b, at, s, ry, world: m0, feel: feel(b, world.mats), show: [], movers: [], lamps: [], state: {} }; list.set(b.id, t);
-      const moving = new Set(b.can.filter((c) => c.do === "open").flatMap((c) => c.parts)), glow = b.can.find((c) => c.do === "light")?.part, whole = b.loose || b.can.some((c) => c.do === "depart"); let g = null; if (whole) { g = new T.Group(); g.position.set(...at); g.rotation.y = ry; g.scale.setScalar(s); root.add(g); t.g = g; }
+      const moving = new Set(b.can.filter((c) => c.do === "open").flatMap((c) => c.parts)), glow = b.can.find((c) => c.do === "light")?.part, whole = b.loose || b.can.some((c) => c.do === "depart" || c.do === "chime"); let g = null; if (whole) { g = new T.Group(); g.position.set(...at); g.rotation.y = ry; g.scale.setScalar(s); root.add(g); t.g = g; }
       const groups = new Map(), own = (n) => { if (!groups.has(n)) { const h = new T.Group(); groups.set(n, h); (g ?? root).add(h); if (!g) { h.matrixAutoUpdate = false; h.matrix.copy(m0); h.matrixWorldNeedsUpdate = true; } } return groups.get(n); };
       const key = Math.floor(at[0] / 24) + "," + Math.floor(at[2] / 24); if (!cells.has(key)) cells.set(key, new Kit()); const K = whole ? new Kit() : cells.get(key); const kits = {};
       b.parts.forEach((q, i) => { const mp = M4(q.at, (q.turn ?? 0) * RAD, (q.tilt?.[0] ?? 0) * RAD, (q.tilt?.[1] ?? 0) * RAD), full = m0.clone().multiply(mp);

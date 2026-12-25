@@ -51,7 +51,7 @@
 
 **能做的事 `can`**：`{do:"open",parts:["門板"],turn:95,around:[-0.43,0,0]}`（或 `move:[x,y,z]` 拉門）、`{do:"sit",at}`、`{do:"lie",at}`、`{do:"light",at,color,power,part}`、`{do:"sound",tone}`、`{do:"show",kind:"picture"/"video",at,size}`、`{do:"go"}` 任意門、`{do:"read",text}`、`{do:"wear"}` 衣櫃。
 
-`{do:"lift",to:[x,y,z],say}` 電梯，`lift` 可以再加 `stops:[{name,to}]` 讓人選樓層。`{do:"depart",by:"metro"或"heli",at,seat}` 會開走的車，`{do:"links",by,at,size}` 大家留下的家的路線圖，`{do:"board",at,size}` 五子棋盤（要從房主的電腦開門才能一起下）。`{do:"steam",at,size}` 冒熱氣，`{do:"sing",at,size,turn,desk}` 卡拉OK螢幕（desk 是點歌的位置），`{do:"temple",at,censer,tube,papers}` 廟（博杯、香爐、籤筒、籤櫃的位置）。
+`{do:"lift",to:[x,y,z],say}` 電梯，`lift` 可以再加 `stops:[{name,to}]` 讓人選樓層。`{do:"depart",by:"metro"或"heli",at,seat}` 會開走的車，`{do:"links",by,at,size}` 大家留下的家的路線圖，`{do:"board",at,size}` 五子棋盤（要從房主的電腦開門才能一起下）。`{do:"steam",at,size}` 冒熱氣，`{do:"chime",at}` 風鈴（吊點當原點，照真的風速響）、`{do:"music",at}` 唱機（當場編的爵士，沒有版權問題）、`{do:"sing",at,size,turn,desk}` 卡拉OK螢幕（desk 是點歌的位置），`{do:"temple",at,censer,tube,papers}` 廟（博杯、香爐、籤筒、籤櫃的位置）。
 
 **`makes`**：自己的做法，寫一次，用 `is` 叫很多次。
 **水、火、熱**（要從房主的電腦開門才會動；只開靜態網頁時沒有）：`{do:"flow",at,rate,temp}` 會流水、`{do:"hold",at,size,leak,full}` 裝得住水（`full` 永遠有水）、`{do:"heat",at,r,temp,power}` 會發熱（和 `light` 寫在一起就是火）、`{do:"cool",at,size,temp}` 裡面是冷的。杯子、鍋子這種中間是空的 `lathe`，會自己算出能裝多少水。東西可以寫 `again`：吃完或燒掉後，幾小時後原處再有一份。人可以寫 `needs: true`，才會慢慢覺得渴和餓。

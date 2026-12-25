@@ -119,6 +119,10 @@ export default `
 精緻=Fine
 極致=Ultra
 關聲音=Sound off
+把音樂關掉=Turn the music off
+放爵士樂=Play some jazz
+關音樂=Music off
+放音樂=Music on
 開聲音=Sound on
 左槳=Left oar
 右槳=Right oar
