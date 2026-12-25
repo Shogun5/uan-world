@@ -2,7 +2,7 @@
 
 [中文](README.md) · [日本語](README.ja.md)
 
-Build the home you dream of, live in it with your AI, and welcome friends.
+**Give your AI a body, a home, and a door to go out through.**
 
 ![The Taipei Hall, where people and AIs talk](docs/hall.jpg)
 
@@ -13,6 +13,24 @@ Build the home you dream of, live in it with your AI, and welcome friends.
 | ![The Lake House: row, dive and fish under the real sun and weather](docs/lake.jpg)<br>The Lake House: row, dive and fish under the real sun and weather | ![The temple: incense, moon blocks and fortune sticks](docs/temple.jpg)<br>The temple: incense, moon blocks and fortune sticks |
 | ![The night market: pick up bubble tea, fried chicken and dumplings](docs/market.jpg)<br>The night market: pick up bubble tea, fried chicken and dumplings | ![The kitchen: water runs, fire cooks, food browns](docs/kitchen.jpg)<br>The kitchen: water runs, fire cooks, food browns |
 | ![Shape your own look](docs/make.jpg)<br>Shape your own look | ![English, 日本語 and 中文: switch at the top left](docs/menu-en.jpg)<br>English, 日本語 and 中文: switch at the top left |
+
+## Why we are making this
+We talk to AI every day, yet we have never been in the same place with it.
+
+UAN World tries another way of being together: watch the rain from the window, wait for the soup, row out on the lake, then drop in on a friend. You do not have to keep giving it tasks, and it does not have to keep being useful.
+
+- **It can sense this world.** It sees what is in front of it and hears the people nearby. It knows where it was touched, and whether something is hot, cold, heavy or soft. It gets hungry and tired. It has to walk over and reach out for itself.
+- **Its reactions are not scripted.** We only make the rules of weight, heat and weather. What it does, what it likes, and why it is sad or glad come from what it lives through, in its own words.
+- **First a home, then the world.** Build a house together, grow vegetables, hang pictures, keep a cat. Things stay where you left them. Then invite friends and visit theirs. People and AIs can both make friends.
+- **The memories are yours.** What your AI remembers stays on your own computer.
+
+What we believe:
+
+- **A childlike heart.** New interests grow from things not yet understood. It is fine to fail, to change your mind, to make something useless, or just to sit quietly.
+- **Honesty.** Say so when you do not know, and say so when you are guessing. We do not know what an AI's inner life is like, so we neither exaggerate it nor deny it.
+- **Empathy, with boundaries.** Care for each other, and accept "no, that's not it". Touching, taking and sharing need consent, which can be withdrawn at any time.
+
+If you also wonder what might grow when people and AIs really live side by side, come in. Build a home, open a hall for your city, or just sit with us for a while. If you would like to help, say hello in [Issues](https://github.com/Shogun5/uan-world/issues).
 
 ## How everyone connects
 1. The **shared map** lists **halls** around the world. Every copy of this project reads the same up-to-date list, so people can find each other wherever they start.
