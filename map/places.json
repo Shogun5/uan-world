@@ -1,4 +1,19 @@
 {
  "about": "各地的交誼廳。每間交誼廳再提供自己當地的名單。申請看 README 的「共用地圖」。 / Halls around the world. Each hall keeps its own list of homes. See “Shared map” in README.en.md.",
- "places": []
+ "places": [
+  {
+   "name": "台北交誼廳",
+   "to": "https://hpz6g5-004.taila36a5d.ts.net:10000/worlds/taipei/world.json",
+   "home": {
+    "country": "TW",
+    "city": "臺北市",
+    "area": "信義區"
+   },
+   "guests": {
+    "say": true,
+    "move": true,
+    "touch": false
+   }
+  }
+ ]
 }
