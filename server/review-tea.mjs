@@ -1,17 +1,59 @@
-import {createMatter} from "../engine/matter.js";
-import {check} from "../engine/format.js";
-import fs from "node:fs";
+// node server/review-tea.mjs — 只載入本機物件定義與物理引擎。
 import assert from "node:assert/strict";
-const world=check(JSON.parse(fs.readFileSync(new URL("../worlds/taipei/world.json",import.meta.url),"utf8"))).world;
-const things=["teapot","teacup2"].map(id=>world.built.find(t=>t.id===id));
-const [pot,cup]=things;
-for (const held of [false,true]){
-  const m=createMatter({things:()=>things,mats:()=>({}),feel:()=>({kg:1}),tell(){},place:t=>({p:t===pot?[1,0,0]:[0,0,0],held:t===pot&&held,turn:0})});
-  const amount=()=>[m.get(pot).w,m.get(cup).w];
-  const before=amount();
-  const sent=m.empty(pot,0,.5,0,.02);
-  const instant=amount();
-  assert.ok(Math.abs(before[0]-instant[0]-instant[1])<1e-8 && instant[1]>.019);
+import { readFileSync } from "node:fs";
+import { createMatter } from "../engine/matter.js";
+import { MORE } from "../engine/makes.js";
+
+const { makes } = JSON.parse(readFileSync(new URL("../worlds/taipei/world.json", import.meta.url)));
+const thing = (id, def, x) => ({ can: [], ...def, id, name: id, p: [x, 0, 0] });
+const pot = thing("tea", makes.茶壺, 1), cup = thing("cup", makes.茶杯, 0);
+const well = thing("well", MORE.石井, 4), can = thing("can", MORE.澆水壺, 6);
+let held = true, spill = 0;
+const host = {
+  things: () => [pot, cup, well, can], mats: () => ({}), feel: () => ({ kg: .2 }),
+  place: t => ({ p: t.p, held: held && (t === pot || t === cup) }),
+  tell() {}, ground(_x, _z, L) { spill += L; }
+};
+let m = createMatter(host);
+const volume = t => m.get(t).w, capacity = t => m.of(t).v.cap;
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, actual + " != " + expected);
+const start = volume(pot);
+near(start, capacity(pot) * .8);
+const pour = m.empty(pot, 0, 1, 0, .05);
+assert.equal(pour.to[0].t, cup);
+assert.equal(m.get(cup).k.n, "高山茶");
+for (let i = 0; i < 60; i++) {
+  held = i < 30;
   m.step(.5);
-  console.log({held,before,instant,after:amount(),delta:+(amount().reduce((x,y)=>x+y)-before[0]).toFixed(6)});
+  near(volume(pot), start - .05);
+  near(volume(pot) + volume(cup) + spill, start);
 }
+const drink = m.mouth(cup).drink;
+near(drink, .05);
+m = createMatter(host, m.save());
+m.step(.5);
+near(volume(pot), start - drink);
+m.empty(pot, 0, 1, 0);
+m.step(.5);
+near(volume(pot), 0);
+assert.ok(spill > 0);
+const cupAndOverflow = volume(cup) + spill;
+near(cupAndOverflow + drink, start);
+m = createMatter(host, m.save());
+m.step(.5);
+near(volume(pot), 0);
+// 整理或補貨明確清除物件狀態後，重新建立預設內容。
+m.S.delete(pot.id);
+m.step(.5);
+near(volume(pot), start);
+const initial = volume(can);
+m.empty(can, 12, 1, 0, .1);
+m.step(.5);
+near(volume(can), initial - .1);
+const taken = m.dip(can, well);
+near(volume(well), capacity(well) - taken);
+m.step(.5);
+near(volume(well), capacity(well));
+near(volume(can), capacity(can));
+const ml = litres => +(litres * 1000).toFixed(3);
+console.log("PASS tea mL", { initial: ml(start), drank: ml(drink), cupAndOverflow: ml(cupAndOverflow), restocked: ml(volume(pot)) });

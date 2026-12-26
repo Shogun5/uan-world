@@ -54,7 +54,9 @@ export function createMatter(host, saved = {}) {
     for (const t of L) { const o = of(t); if (o.flow && S.get(t.id)?.run) { const p = world(t, o.flow.at, at.get(t)); pour(...p, (o.flow.rate ?? .08) * dt, o.flow.temp ?? 18, new Set([...(o.v ? [] : [t.id])])); } }
     for (const t of L) { const o = of(t), P = at.get(t); if (!t.loose && !o.v) continue; const s = get(t), T0 = s.T;
       /* 還在攤子上沒被拿走的小吃，攤子會一直保溫或保冷；拿走以後才慢慢變成跟空氣一樣 */ if (t.loose && t.again && t.temp !== undefined && !P.q && !P.held) { s.T = Math.min(t.temp, 56); if (!o.v) continue; }
-      if (o.v?.leak && s.w) s.w = Math.max(0, s.w - o.v.leak * dt); if (o.v?.full) s.w = o.v.cap * (t.loose ? .8 : 1); /* 拿得動的壺八分滿，走動才不會一直灑 */
+      if (o.v?.leak && s.w) s.w = Math.max(0, s.w - o.v.leak * dt);
+      // 固定的石井持續供水。可移動的壺只在 get 建立或補貨時裝八分滿。
+      if (o.v?.full && !t.loose) s.w = Math.max(0, o.v.cap - s.ice);
       if (o.v && host.deep?.(P.p)) { s.w = o.v.cap; s.T = Math.min(s.T, 18); } else if (o.v && s.w > 0 && P.q && !P.held) { const c = Math.max(.01, upright(P)), tan = Math.sqrt(Math.max(0, 1 - c * c)) / c, keep = upright(P) <= .05 ? 0 : o.v.cap * Math.max(0, 1 - o.v.rx * tan / o.v.h); if (s.w > keep + .003) { const n = s.w - keep, up = turnBy(P.q, [0, 1, 0]), h = Math.hypot(up[0], up[2]) || 1, r = world(t, [o.v.at[0], o.v.at[1] + o.v.h / (t.scale ?? 1), o.v.at[2]], P); s.w = keep; pour(r[0] + up[0] / h * o.v.rx, r[1], r[2] + up[2] / h * o.v.rx, n, s.T, new Set([t.id]), [], s.k); if (n > .01 && now - (spilt.get(t.id) ?? -1e12) > 60e3) { spilt.set(t.id, now); host.tell("spill", t, `${t.name}裡的${water(s)}灑出來了`); } } }
       let Te = air, k = .5 + (s.w ? .3 : 0); const p = P.p;
       if (t.loose && p[1] < -.12 && host.wet?.(p)) { Te = 18; k = 40; wetIt(t, s); if (o.v) { s.w = o.v.cap - s.ice; } }
