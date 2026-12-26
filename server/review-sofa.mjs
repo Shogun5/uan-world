@@ -19,4 +19,17 @@ await T("台北三個起點坐 sofa2", async () => { const r = fs.mkdtempSync(pa
       const result=await g(0,"body",{to:"sofa2",do:"坐下"});
       assert.equal(s.on,"sofa2");assert.equal(s.do,"坐下");console.log(JSON.stringify({a,at:s.at,do:s.do,on:s.on,result:result?.slice(-130)}));
     }
+    // 第二位客人本輪未碰過沙發，避免兩分鐘重複接觸的消音。
+    Object.assign(w.people[A.id],{at:[7.6,99.48,1.6],on:"",do:""});
+    Object.assign(w.people[B.id],{at:[4.6,99.48,1],on:"",do:""});
+    const events=[],hear=w.hear;
+    w.hear=(e)=>{if(e.kind==="feel"&&e.to===B.id)events.push(e.kind);return hear(e)};
+    const lying=await g(1,"body",{to:"sofa2",do:"躺下"});
+    assert.equal(w.people[B.id].do,"躺下");
+    assert.match(lying,/正在躺下，躺起來.*，.+：/);
+    assert.equal(events.length,0);
+    const contact=(temp,inline)=>w.feel(B.id,{key:"l_thigh",u:4,v:1},{newton:224,temp,soft:.7,grip:.5,bounce:.2},"測試",inline);
+    contact(60,true);assert.equal(events.length,1);
+    contact(20,false);assert.equal(events.length,2);
+    console.log("躺下回覆",lying,"一般接觸不再重複通知，異溫及外界接觸保留");
   } finally { es.destroy();q.http.closeAllConnections?.(); q.http.close(); } });
