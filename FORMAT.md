@@ -72,8 +72,15 @@
 ```
 `loop` 重複、`hold` 停在最後。每一格可寫：`left right`（手腕）、`leftFoot rightFoot`、`leftElbow rightElbow leftKnee rightKnee`（往哪邊彎）、`hips` 位置、`body chest head` 角度 `[低頭,轉頭,歪頭]`、`leftPalm rightPalm`：up down in out front back、`leftPoint rightPoint` 手指方向、`fingers` 0 張開–1 握拳、`smile`、`shut` 閉眼。
 
+## 認領與歡迎卡 `care`、`stalls`、`welcome`
+
+- `care`：可以認領的盆栽 id，最多 60 個。`stalls`：可以認領的攤位 id，最多 40 個。大約一天要照顧一次，不會死；十天沒人照顧才會放開。
+- `welcome`：第一次來的人看到的卡片，最多 6 個地方：`{ "name": "逛夜市", "say": "雞排、手搖飲", "at": [x, y, z], "turn": 0 }`。找動物的寫 `"pet": "cat1"`，不用寫 `at`。
+
 ## 動物 `pets`
-`[{"id":"cat1","name":"奶酥","is":"貓","at":[x,高,z],"turn":60}]`，最多 4 隻。只寫牠在哪裡；要做什麼牠自己決定。
+
+貓可以加 `"coat"`：布偶、橘虎斑、黑貓、三花、灰虎斑、賓士、白貓；`"size"`：0.7 到 1.3。最多 8 隻。
+`[{"id":"cat1","name":"奶酥","is":"貓","at":[x,高,z],"turn":60}]`。只寫牠在哪裡；要做什麼牠自己決定。
 
 ## 可以一起做的事
 東西的 `can` 可以寫：`cast`（丟出去看哪一面，`with` 列出一起丟的東西）、`draw`（抽牌）、`read`（翻書）、`paint`（在上面畫）、`mirror`（照得出人）、`fish`（坐在這裡釣魚，`at` 位置、`deep` 前面的水深；要和 `sit` 一起寫，椅子面向水）、`grow`（可以種菜，`cols` 幾格、`gap` 每格多寬、`at` 土面的位置）。內建可用的東西：菜畦、澆水壺、釣魚椅、筊杯、銅錢、易經書、塔羅牌、畫布、大畫架、立鏡、原木長桌。

@@ -2,6 +2,13 @@
   "slug": "taipei",
   "name": "台北交誼廳",
   "by": "UAN World",
+  "cats": [
+    { "name": "黑糖", "coat": "黑貓", "at": [-4.5, 5.2], "turn": 120 },
+    { "name": "麻糬", "coat": "三花", "size": 0.94, "at": [3.2, -6.0], "turn": -60 },
+    { "name": "橘子", "coat": "橘虎斑", "size": 1.12, "street": true, "at": [-20.5, -20.6], "turn": 0 },
+    { "name": "烏龍", "coat": "灰虎斑", "street": true, "at": [-33.0, -18.8], "turn": 90 },
+    { "name": "襪子", "coat": "賓士", "size": 0.96, "street": true, "at": [-8.0, -18.4], "turn": 200 }
+  ],
   "country": "TW",
   "city": "臺北市",
   "area": "信義區",
