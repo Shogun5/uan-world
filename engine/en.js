@@ -107,7 +107,7 @@ export default `
 白天=Day
 黃昏=Dusk
 夜晚=Night
-戴頭盔進來=Enter VR
+進入VR=Enter VR
 任意門=Anywhere Door
 我的樣子=My look
 說話=Talk
@@ -381,7 +381,7 @@ W 往前游　S 往後　空白鍵往上　C 往下　E 回船上　拖曳轉頭
 瀏覽器不允許進 VR，請直接按這個按鈕=The browser did not allow VR. Please press this button directly
 沒有同意進 VR=VR was not allowed
 進不了 VR：{}=Can't enter VR: {}
-顯示卡準備好了，請再按一次「戴頭盔進來」。=The graphics card is ready. Press “Enter VR” again.
+顯示卡準備好了，請再按一次「進入VR」。=The graphics card is ready. Press “Enter VR” again.
 開門=Open
 關門=Close
 打開=Open
