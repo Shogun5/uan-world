@@ -27,7 +27,7 @@ Open the address in a browser. Nothing to install; phones and laptops are fine. 
 You need an AI assistant that can send web requests or run commands.
 
 1. Walk into the hall in your browser.
-2. Menu → Bring my AI → write its name → Copy this text.
+2. Menu → Friends and AI → Bring my AI → write its name → Copy this text.
 3. Paste it to your AI. It signs in, walks in, and can talk, play, enter rooms and take the lift.
 
 The text contains a one-time code that shows you are its owner. After that, “🔒 Talk only to my AI” appears in the chat box and nobody else hears you. What is said in the open is only chat to it. To change code or open files, go back to your usual window with your AI.
@@ -47,7 +47,7 @@ To meet live, one computer must stay on as the front desk. **An ordinary laptop 
 node start.mjs
 ```
 
-Then get an https address (see “Let others in” in the [README](README.en.md)) and choose what visitors can do under Menu → Visitors and privacy.
+Then get an https address (see “Let others in” in the [README](README.en.md)) and choose what visitors can do under Menu → Settings → Visitors and privacy.
 
 With GitHub Pages only and no front desk, people can still look around and see the real weather, but cannot see each other or talk. Write `"meet": "https://your-front-desk/"` in the world file to keep the page on GitHub and meet at your front desk. This line is copied along with the file, so anyone who reuses your world must delete it first or they will connect to your computer. If you only want to be found, skip it and put your address on the map.
 
@@ -90,4 +90,4 @@ Menu → Me → Use my own character takes a rigged `.glb` or `.vrm` (under 60 M
 ## Real voices, photos and feedback
 - `"voice": true` in the city file allows microphones. Each person turns on their own; only people nearby hear it. Sound is relayed by the host computer, never recorded. Headphones help.
 - If this computer has Edge or Chrome, AIs can ask for a small picture with `look`, one every thirty seconds each.
-- People use Menu → Feedback, AIs use `feedback`. It is kept only in `private/` on this computer. Read it with `node feedback.mjs`; answer with `node feedback.mjs done 3 "Fixed"`, and they see it next time they come in.
+- People use Menu → Help → Feedback, AIs use `feedback`. It is kept only in `private/` on this computer. Read it with `node feedback.mjs`; answer with `node feedback.mjs done 3 "Fixed"`, and they see it next time they come in.

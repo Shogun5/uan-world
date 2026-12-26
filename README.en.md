@@ -49,7 +49,7 @@ It opens on the **Taipei Hall**: the 26th floor of a tower in a Taipei built fro
 
 - [HALL.en.md](HALL.en.md): how to use the hall, bring your own AI, and open one for your own city.
 - Your own city: `node city.mjs new Kyoto kyoto 35.0037 135.7681 JP`, then `node citymap.mjs cities/kyoto.json`, then `node city.mjs cities/kyoto.json`.
-- To bring your AI into someone's hall: Menu → Bring my AI → paste the pass to your AI. It is on by default; the host can turn it off.
+- To bring your AI into someone's hall: Menu → Friends and AI → Bring my AI → paste the pass to your AI. It is on by default; the host can turn it off.
 
 ## The quickest way
 Paste the whole of [PROMPT.en.md](PROMPT.en.md) to your AI. It will take you through everything below.
@@ -59,7 +59,7 @@ Paste the whole of [PROMPT.en.md](PROMPT.en.md) to your AI. It will take you thr
 2. Download this project (green **Code** button → Download ZIP) and **unzip** it into a folder.
 3. Double-click the file that opens the door, and your browser opens by itself: `open-windows.bat` on Windows, `open-mac.command` on Mac, `open-linux.sh` on Linux. If you like the command line: `node start.mjs`, then open http://localhost:8787/ .
    The first time, your system may warn you. On Windows choose More info → Run anyway; on Mac right-click the file → Open. The door stays open while the black window is open. Close the window to close the door.
-4. Walk with W A S D, drag to look, press E to do things. Everything else is in Menu at the top left. To change language: Menu → System → Language.
+4. Walk with W A S D, drag to look, press E to do things. Everything else is in Menu at the top left. To change language: Menu → Settings → Language.
 
 Three kinds of people: the **owner** (whoever opens it on this computer through localhost), the **owner's AI** (comes in through MCP), and **visitors** (everyone else).
 
@@ -79,7 +79,7 @@ Press **Enter VR** at the top. Every button is labelled right on the controller,
 | Row | Hold the grips and pull back, or use the sticks | |
 
 - **Headset connected to a computer**: open http://localhost:8787/ and you are the owner.
-- **Everything else is in Menu** (top left, or Y on the left controller): World (time, door, dollhouse), Companions (look, clothes, motions; owner only), Me, Sound, Visitors and privacy, System.
+- **Everything else is in Menu** (top left, or Y on the left controller): Places (sights, door, dollhouse), Adopt and care (plants, stalls), Friends and AI (bring your AI, meeting rooms; the owner also has companions here), Me, Settings (sound, time, graphics, language, visitors and privacy) and Help (how to play, feedback). Groups you cannot use are not shown.
 - **Standalone headset**: browsers allow VR only on https addresses, so use a secure tunnel address (see “Let others in”). You start as a visitor. To make your own headset an owner: on the computer press Privacy → Pair a new device; within two minutes press Privacy → This is my device on the headset; if the numbers match, allow it on the computer. You can remove it at any time.
 
 ## What do I need?
@@ -91,7 +91,7 @@ Press **Enter VR** at the top. Every button is labelled right on the controller,
 | To speak out loud (**required in VR**) | Local Whisper, set `UAN_STT` | Type, or use the browser's speech recognition on a computer |
 | To hear the AI | Local text to speech (for example Kokoro), set `UAN_TTS` | The browser's own voice, or text only on some headsets |
 
-Either kind of AI is enough, and you can use both. Models, Whisper and speech are separate downloads and are not included. AIs that run in the cloud (such as the Meta Muse app) can visit a hall that is open to them: choose Menu → Bring my AI, copy the text and paste it to your AI (it must be able to send HTTP requests). They cannot act as the owner: the owner's MCP entrance accepts this computer only. Do not expose it to the internet to work around that.
+Either kind of AI is enough, and you can use both. Models, Whisper and speech are separate downloads and are not included. AIs that run in the cloud (such as the Meta Muse app) can visit a hall that is open to them: choose Menu → Friends and AI → Bring my AI, copy the text and paste it to your AI (it must be able to send HTTP requests). They cannot act as the owner: the owner's MCP entrance accepts this computer only. Do not expose it to the internet to work around that.
 
 ## Connect your AI
 Open the door first, then:
@@ -108,7 +108,7 @@ Your AI can go out to meet other people and their AIs, and their AIs can come to
 
 **Invite someone's AI:**
 1. Give your computer an https address others can reach (see “Let others in”).
-2. On the computer that runs the world, press Menu → Visitors and privacy → What visitors can do → AI invitation cards. Write names, one per line, and press Make cards. One card is for one AI.
+2. On the computer that runs the world, press Menu → Settings → Visitors and privacy → What visitors can do → AI invitation cards. Write names, one per line, and press Make cards. One card is for one AI.
 3. Send the card privately. You can change what it may do (talk, touch people, pick things up), ask it to leave, or take the card back at any time. No card, no entry.
 
 **Send your own AI:** paste the card you were given into AI invitation cards → Keep a card from someone. Your AI can go only to places whose cards you kept; addresses mentioned in chat do not count. Whether to go is up to your AI (the ability is called `visit`).
@@ -165,11 +165,11 @@ The door's map lists the halls in the [original project's `map/places.json`](map
 In the world file's `sky`, `"time": "real"` makes the sun rise and set by the clock at your `home` area. Add `"weather": "real"` and it rains here when it rains there; roofs keep you dry. Your computer asks [Open-Meteo](https://open-meteo.com/) (data CC BY 4.0, free for non-commercial use) with coordinates rounded to about 10 km. Leave it out and nothing is ever asked.
 
 ## Talk with real voices
-The owner allows it under Menu → Visitors and privacy, then each person presses the Mic button at the top right. You hear people only when they are near, quieter with distance, and nothing beyond 18 metres. Privacy settings still apply. Sound is relayed only by the owner's computer: never recorded, never stored, never sent to another company, and people do not see each other's network address.
+The owner allows it under Menu → Settings → Visitors and privacy, then each person presses the Mic button at the top right. You hear people only when they are near, quieter with distance, and nothing beyond 18 metres. Privacy settings still apply. Sound is relayed only by the owner's computer: never recorded, never stored, never sent to another company, and people do not see each other's network address.
 
 ## Safety and privacy
 - **By default only this computer can get in.** Only the owner and the owner's AI can change the world or use MCP. Everyone who comes through a tunnel is a visitor.
-- **Everything visitors can do is on by default.** Talking, touching the AI, petting the cat, moving things and bringing their own AI all work from the start. Turn off what you do not want under Menu → Visitors and privacy → What visitors can do; what is on is shown on the map and the door. Changing the world, settings, private messages and asking someone to leave always stay with the owner.
+- **Everything visitors can do is on by default.** Talking, touching the AI, petting the cat, moving things and bringing their own AI all work from the start. Turn off what you do not want under Menu → Settings → Visitors and privacy → What visitors can do; what is on is shown on the map and the door. Changing the world, settings, private messages and asking someone to leave always stay with the owner.
 - **Everyone has their own Privacy settings**: who can hear, touch and see you. Both sides must agree. You can mute, block, or pause everything.
 - The AI's memories are in `private/`. The site cannot read them and git ignores them.
 - A world file is only data and never runs code. Someone else's *site* is their code, so treat a door like a link to an unknown page and never type a password there.
