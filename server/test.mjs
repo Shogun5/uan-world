@@ -124,6 +124,16 @@ await T("釣魚的門：沒開放不能釣、要坐在位子上、只有房主�
   assert.equal((await rq("/api/fish", { id: "fisher-guest", ...cast }, "guest.example")).s, 403); assert.match((await rq("/api/fish", { id: "fisher-owner", ...cast })).j.error, /坐在/); const w = [...q.worlds.all.values()][0], F = w.fishing; await wait(260); await rq("/api/here", { id: "fisher-owner", at: [0, .5, 0], turn: 0 }); assert.equal((await rq("/api/fish", { id: "fisher-owner", ...cast })).j.ok, true); assert.match(o.got.join(""), /"type":"fish"[^\n]*"ph":"cast"/); assert.match(g.got.join(""), /"type":"fish"/);
   const land = (id) => { const L = F.lines.get(id); L.f = F.fish[0]; L.ph = "fight"; Object.assign(L, { d: 1, s: 0, T: 8, a: 0, run: 0, turnT: 9, swing: 0, sec: 3, over: 0, slack: 0, max: 9 }); F.step(.1); assert.equal(L.ph, "land"); }; land("fisher-owner"); const n = F.fish.length; assert.match((await rq("/api/fish", { id: "fisher-owner", do: "keep" })).j.text, /留下來/); assert.equal(F.fish.length, n - 1); const kept = JSON.parse(fs.readFileSync(wf, "utf8")).things.find((t) => /^fish-/.test(t.id)); assert.ok(kept?.weight > 0); assert.ok(check(JSON.parse(fs.readFileSync(wf, "utf8"))).ok);
   o.end(); await wait(80); const M = async (a) => (await (await fetch(`http://localhost:${pt}/mcp`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "fish", arguments: a } }) })).json()).result; for (const v of w.pages.values()) if (v.last) v.last.at = [9, 0, 9]; w.people.p = { at: [0, .5, 0], turn: 0, do: "坐下", goN: 0, moved: 1 }; const c = await M({ do: "cast", far: 8 }); assert.match(c.content[0].text, /拋線|線飛出去/); const L = F.lines.get("p"); assert.ok(L?.slow); L.f = F.fish[0]; L.ph = "bite"; L.t = 0; L.need = 9; assert.match((await M({ do: "wait", seconds: 2 })).content[0].text, /咬住/); assert.match((await M({ do: "stop" })).content[0].text, /收回來/); assert.equal(F.lines.size, 0);
+  await M({ do:"cast",far:8 }); land("p");
+  const toolText=async(name,args)=> (await (await fetch("http://localhost:"+pt+"/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:2,method:"tools/call",params:{name,arguments:args}})})).json()).result.content[0].text;
+  const castAgain=(await M({do:"cast"})).content[0].text, hand=await toolText("hand",{do:"put"});
+  assert.match(castAgain,/fish.*release.*keep/);
+  assert.equal(hand,castAgain);
+  assert.ok((await toolText("see",{})).includes(castAgain));
+  assert.equal(F.lines.get("p")?.ph,"land");assert.ok(!w.people.p.hold);
+  assert.match((await M({do:"release"})).content[0].text,/游回/);
+  assert.ok(!F.lines.has("p")); assert.match(await toolText("hand",{do:"put"}),/手上沒有東西/); assert.match((await M({do:"cast"})).content[0].text,/拋線|線飛出去/);
+  await M({do:"stop"});
   g.end(); q.http.closeAllConnections?.(); await new Promise((ok) => q.http.close(ok)); fs.rmSync(r, { recursive: true, force: true }); });
 await T("作客時識別安靜，但真正的通知要保留", async () => {
   const { bare, quietReport } = await import("./listen-state.mjs");
