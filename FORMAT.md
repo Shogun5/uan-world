@@ -54,7 +54,7 @@
 `{do:"lift",to:[x,y,z],say}` 電梯，`lift` 可以再加 `stops:[{name,to}]` 讓人選樓層。`{do:"depart",by:"metro"或"heli",at,seat}` 會開走的車，`{do:"links",by,at,size}` 大家留下的家的路線圖，`{do:"board",at,size}` 五子棋盤（要從房主的電腦開門才能一起下）。`{do:"steam",at,size}` 冒熱氣，`{do:"chime",at}` 風鈴（吊點當原點，照真的風速響）、`{do:"music",at}` 唱機（當場編的爵士，沒有版權問題）、`{do:"sing",at,size,turn,desk}` 卡拉OK螢幕（desk 是點歌的位置），`{do:"temple",at,censer,tube,papers}` 廟（博杯、香爐、籤筒、籤櫃的位置）。
 
 **`makes`**：自己的做法，寫一次，用 `is` 叫很多次。
-**水、火、熱**（要從房主的電腦開門才會動；只開靜態網頁時沒有）：`{do:"flow",at,rate,temp}` 會流水、`{do:"hold",at,size,leak,full}` 裝得住水（`full` 永遠有水）、`{do:"heat",at,r,temp,power}` 會發熱（和 `light` 寫在一起就是火）、`{do:"cool",at,size,temp}` 裡面是冷的。杯子、鍋子這種中間是空的 `lathe`，會自己算出能裝多少水。東西可以寫 `again`：吃完或燒掉後，幾小時後原處再有一份。人可以寫 `needs: true`，才會慢慢覺得渴和餓。
+**水、火、熱**（要從房主的電腦開門才會動；只開靜態網頁時沒有）：`{do:"flow",at,rate,temp}` 會流水、`{do:"hold",at,size,leak,full}` 裝得住水（`full` 永遠有水；裝的不是水就寫 `of:"高山茶"`，顏色寫 `tint`）、`{do:"heat",at,r,temp,power}` 會發熱（和 `light` 寫在一起就是火）、`{do:"cool",at,size,temp}` 裡面是冷的。杯子、鍋子這種中間是空的 `lathe`，會自己算出能裝多少水。東西可以寫 `again`：吃完或燒掉後，幾小時後原處再有一份。人可以寫 `needs: true`，才會慢慢覺得渴和餓。
 材質可以再寫 `burn`（幾度會著火）、`melt`、`cook: [超過幾度, 幾秒, "變成哪種材質"]`、`food: {fill, water, taste}`、`seen`（變了以後看起來怎樣）。沒有寫食譜：熟、焦、滾、結冰，都是溫度算出來的。
 
 **`materials`**：`{"我的木頭":{"like":"橡木","color":"#8a5a3a","rough":0.5,"density":700,"soft":0.05,"grip":0.5,"bounce":0.3}}`。density 是每立方公尺幾公斤，其他 0–1。內建：橡木、淺木、胡桃木、黑木、木地板、木板、外牆板、灰泥、石頭、石板、紅磚、屋瓦、木瓦、棉麻布、毛線、草編、紙、陶、白瓷、黑鐵、黃銅、鋼、玻璃、葉子、竹子、橡膠、光。
