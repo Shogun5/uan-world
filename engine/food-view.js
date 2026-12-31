@@ -1,16 +1,48 @@
+import {servingSize} from "./food-body.js";
 import * as T from 'three';
 const sphere=new T.SphereGeometry(.5,24,14), disc=new T.CylinderGeometry(.5,.5,1,32);
+const crumb=new T.SphereGeometry(.5,8,5),pore=new T.CylinderGeometry(.5,.5,1,9);
 const paints=new Map();
 function paint(color,roughness){
   const key=color+'-'+roughness;
-  if(!paints.has(key))paints.set(key,new T.MeshStandardMaterial({color,roughness}));
+  if(!paints.has(key)){
+    const material=new T.MeshStandardMaterial({color,roughness});
+    material.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 foodP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfoodP=position;');
+      shader.fragmentShader='varying vec3 foodP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float grain=fract(sin(dot(floor(foodP*110.),vec3(13.37,53.2,91.17)))*43758.54);
+        float veins=sin(foodP.x*27.+sin(foodP.z*17.)*3.+foodP.y*15.);
+        diffuseColor.rgb*=.94+.13*grain+.042*veins;
+      `);
+    };
+    paints.set(key,material);
+  }
   return paints.get(key);
 }
 // Shared geometry; group dimensions in metres, origin at the countertop.
 function piece(parent,color,x,y,z,w,h,d,rough=.52,geo=sphere){
+  if(Math.max(w,h,d)<.012)geo=geo===sphere?crumb:geo===disc?pore:geo;
   const m=new T.Mesh(geo,paint(color,rough));
   m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
   parent.add(m);return m;
+}
+// One draw per shared mesh/material pair. Keep the original shapes cached.
+function batch(g){
+  g.updateWorldMatrix(true,true);
+  const groups=new Map(),inverse=g.matrixWorld.clone().invert();
+  g.traverse(m=>{
+    if(!m.isMesh)return;
+    const key=m.geometry.uuid+m.material.uuid;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(m);
+  });
+  for(const parts of groups.values()){
+    if(parts.length<3)continue;
+    const inst=new T.InstancedMesh(parts[0].geometry,parts[0].material,parts.length);
+    parts.forEach((p,i)=>{inst.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inverse,p.matrixWorld));p.removeFromParent()});
+    inst.castShadow=inst.receiveShadow=true;g.add(inst);
+  }
 }
 function egg(g){
   for(let i=0;i<7;i++){
@@ -21,6 +53,10 @@ function egg(g){
     }
   }
   piece(g,0xff9d0a,.005,.011,-.002,.043,.021,.042,.21);
+  for(let i=0;i<22;i++){
+    const a=i*2.4,r=.038+.007*Math.sin(i*9);
+    piece(g,0xffefc5,Math.cos(a)*r,.006,Math.sin(a)*r,.003,.002,.003,.3);
+  }
   for(let i=0;i<9;i++)piece(g,0x65442c,.036*Math.cos(i*4),.007,.034*Math.sin(i*4),.0016,.001,.001);
 }
 function tomato(g){
@@ -37,12 +73,26 @@ function tomato(g){
     }
   }
 }
-function seared(g,color){
-  piece(g,0x67301b,0,.012,0,.111,.024,.074,.45,disc);
-  piece(g,color,0,.024,0,.104,.004,.069,.38);
-  for(let i=-2;i<=2;i++)piece(g,0x502315,i*.018,.0255,0,.004,.0015,.059-Math.abs(i)*.01,.54).rotation.y=.38;
+function seared(g,color,sliced){
+  const count=sliced?4:1;
+  for(let i=0;i<count;i++){
+    const x=(i-(count-1)/2)*.026,z=Math.sin(i*2)*.005,w=sliced?.029:.11;
+    piece(g,0x66321b,x,.011,z,w,.022,.074,.41);
+    piece(g,color,x,.015,z,w*.91,.016,.069,.33);
+    for(let j=-2;j<=2;j++){
+      const y=.023-.00098*j*j;
+      piece(g,0x53200e,x,y,z+j*.011,w*(.92-.11*Math.abs(j)),.0018,.003,.46).rotation.y=.09;
+    }
+    for(let j=0;j<6;j++)piece(g,j%2?0x54722b:0xf2b36c,x+w*.18*Math.sin(j*8),.023,.012*Math.cos(j*3.7)+z,.002,.0015,.003).rotation.y=j;
+  }
 }
-const cube=new T.BoxGeometry(1,1,1);
+const cube=new T.BoxGeometry(1,1,1,6,6,6);
+const pos=cube.attributes.position;
+for(let i=0;i<pos.count;i++){
+  const v=new T.Vector3().fromBufferAttribute(pos,i),c=v.clone().clampScalar(-.36,.36);
+  v.sub(c).normalize().multiplyScalar(.14).add(c);pos.setXYZ(i,v.x,v.y,v.z);
+}
+cube.computeVertexNormals();
 function corn(g,cooked){
   for(let i=0;i<4;i++){
     const part=new T.Group();g.add(part);
@@ -68,8 +118,10 @@ function chopped(g,t,s,color){
   const h=size*(dice?.26:strip?.16:.32);
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
     const a=i*13+j*7, x=size*((i+.5)/nx-.5),z=size*((j+.5)/nz-.5);
-    const bit=piece(g,color,x,h/2,z,size/nx*.82,h*(1+.05*Math.sin(a)),size/nz*.85,.43,cube);
-    bit.rotation.y=.07*Math.sin(a);
+    const bit=piece(g,color,x,h/2,z+.002*Math.sin(a),size/nx*.91,h*(1+.1*Math.sin(a)),size/nz*.85,.43,cube);
+    bit.rotation.y=.09*Math.sin(a);
+    if(/烤|煎/.test(s.m))for(let n=0;n<3;n++)
+      piece(g,0x844020,x,h*(1+.05*Math.sin(a)),z+(n-1)*size/nz*.22,.006,.0015,.004,.62);
   }
 }
 export function showFood(t,s,V,mats){
@@ -77,16 +129,18 @@ export function showFood(t,s,V,mats){
   if(!t.g || !(s.cut || special || V.pieces))return;
   const key=[s.cut,s.m,s.left].join('/');
   if(key===V.cutKey)return;
-  V.cutKey=key;V.pieces?.removeFromParent();V.pieces=null;
+  V.cutKey=key;V.pieces?.traverse(o=>{if(o.isInstancedMesh)o.dispose()});V.pieces?.removeFromParent();V.pieces=null;
   const whole=t.g.children[0];if(!whole)return;
   whole.visible=!(special||s.cut);
-  if(whole.visible)return;
+  if(whole.visible){delete t.serving;return;}
   const raw=t.parts.find(p=>mats[p.mat]?.food)?.mat;
+  t.serving=servingSize(t,s,raw);
   const color=mats[s.m||raw]?.color||'#b67244';
   const g=V.pieces=new T.Group();t.g.add(g);
   if(s.cut==='slice' && raw==='番茄肉' && !s.m)tomato(g);
   else if(s.cut==='slice' && raw==='生玉米' && s.m!=='焦炭')corn(g,!!s.m);
   else if(s.cut==='dice' && raw==='草莓肉' && !s.m)berry(g);
+  else if(s.m==='煎熟肉' && (!s.cut || s.cut==='slice'))seared(g,color,!!s.cut);
   else if(s.cut)chopped(g,t,s,color);
   else if(s.m==='煎蛋')egg(g);
   else if(s.m==='熟蛋'){
@@ -96,13 +150,21 @@ export function showFood(t,s,V,mats){
     }
   }else if(s.m==='白飯'){
     piece(g,0xfff9ef,0,.020,0,.103,.04,.097);
-    for(let i=0;i<32;i++){
-      const r=.045*Math.sqrt(i/32),a=i*2.4;
-      piece(g,i%2?0xfffef8:0xeee6d4,r*Math.cos(a),.018+.02*Math.sqrt(1-(r/.05)**2),r*Math.sin(a),.009,.004,.004,.36).rotation.y=a;
+    for(let i=0;i<96;i++){
+      const r=.96*Math.sqrt(i/96),a=i*2.4;
+      piece(g,i%2?0xfffef8:0xeee6d4,.051*r*Math.cos(a),.020+.02*Math.sqrt(1-r*r),.048*r*Math.sin(a),.008,.0035,.0038,.36).rotation.y=a+.7*Math.sin(i*13);
     }
   }else if(s.m==='烤麵包'){
     piece(g,0x954619,0,.016,0,.125,.032,.087,.7,cube);
     piece(g,0xe1a454,0,.032,0,.114,.003,.076,.72,cube);
-  }else seared(g,color);
+    for(let i=0;i<72;i++){
+      const a=i*2.4,r=Math.sqrt(i/72),d=.0015+.001*(1+Math.sin(i*7));
+      piece(g,i%3?0xc5813f:0xf4c77e,.053*r*Math.cos(a),.03345,.034*r*Math.sin(a),d,.0006,d*.65,.85,disc).rotation.y=a;
+    }
+    for(let j=-2;j<=2;j++){
+      piece(g,0x995522,j*.019,.0338,0,.003,.0006,.063,.76,cube).rotation.y=.28;
+    }
+  }
+  batch(g);
   g.scale.setScalar((s.left??1)**.7);
 }

@@ -1,3 +1,5 @@
+import {doneness} from "./kitchen-doneness.js";
+import {kitchenMenu} from './kitchen-menu.js';
 // 每份食材的可變資料只放在 matter 狀態，避免改動同品種的其他食材。
 const cuts={slice:['切片',1.35],strip:['切條',1.55],dice:['切丁',1.8]};
 const soft=new Set(['番茄肉','蘋果肉','草莓肉','麵包','青菜葉']);
@@ -15,7 +17,7 @@ export class Ingredient {
   }
   describe(){
     const s=this.state, m=this.properties;
-    return [this.thing.name,cuts[s.cut]?.[0],this.material,m?.seen,Math.round(s.T)+'°C',
+    return [this.thing.name,cuts[s.cut]?.[0],this.material,doneness(s,this.raw,this.mats),m?.seen,Math.round(s.T)+'°C',
       s.left<.99?'剩'+Math.round(s.left*100)+'%':'',this.options.length?'可'+this.options.map(k=>cuts[k][0]).join('、'):''].filter(Boolean).join(' · ');
   }
   prepare(style){
@@ -26,31 +28,19 @@ export class Ingredient {
 }
 export const cutSpeed=state=>cuts[state.cut]?.[1]??1;
 export const cutLabel=state=>cuts[state.cut]?.[0];
-const recipes=[
-  ['番茄蛋湯','番茄肉 生蛋','湯鍋裝水，番茄切丁，放入蛋煮熟'],
-  ['南瓜玉米飯','生南瓜 生玉米 生米','南瓜切丁，玉米切片，與米加水同煮'],
-  ['香煎肉排','生肉','切片，乾鍋加熱至熟，移開放涼'],
-  ['雙色烤蔬菜','生馬鈴薯 蘿蔔肉','切條，放烤盤加熱至金黃'],
-  ['青菜肉絲湯','青菜葉 生肉','肉切條，湯鍋加水煮熟再放青菜'],
-  ['水果拼盤','蘋果肉 草莓肉','蘋果切片，草莓切丁，同放瓷盤'],
-  ['煎蛋吐司','生蛋 麵包','乾鍋煎蛋，麵包烘至金黃，盛盤'],
-  ['湖畔魚湯','生魚 蘿蔔肉','魚與蘿蔔切片，加水煮熟'],
-  ['午後紅茶','茶葉','水壺加水加熱，放入茶葉浸泡']
-];
 export function kitchenHand(w,s,action,id){
   const all=w.built.world.built, board=all.find(t=>t.id==='prep-board'), M=w.matter;
+  if(action==="inspect"&&id){
+    const target=all.find(t=>t.id===id||t.name===id);
+    if(target&&M.of(target).food&&!M.isGone(target.id)){
+      const p=M.world(target,[0,0,0]);
+      if(target.id!==s.hold&&(!s.at||s.at.length!==3||!(Math.hypot(p[0]-s.at[0],p[2]-s.at[2])<=2&&Math.abs(p[1]-s.at[1])<=2)))return "請靠近食材再查看";
+      return new Ingredient(target,M.get(target),M.of(target).food,w.built.world.mats).describe();
+    }
+  }
   if(!board)return '這裡沒有備料台';
   if(action==='menu'){
-    const stock=new Map();
-    for(const t of all){
-      if(!t.loose || M.S.get(t.id)?.gone)continue;
-      const raw=M.of(t).food;
-      if(raw && M.mat(t)===raw && !stock.has(raw))stock.set(raw,t.id);
-    }
-    return ['湖畔小廚｜自由搭配，列出尚有原料的做法。拿食材走近 prep-board，用 hand slice／strip／dice，再 put 到鍋裡。爐 stove、烤盤 griddle，記得關火。',...recipes.flatMap(([name,need,how])=>{
-      const ids=need.split(' ').map(x=>stock.get(x));
-      return ids.every(Boolean)?[name+' ('+ids.join(',')+') '+how]:[];
-    }),'現有原料 '+[...stock.values()].join(' ')].join('\n');
+    return kitchenMenu(all,M);
   }
   const t=all.find(t=>t.id===s.hold);
   if(!t || (id && id!==t.id && id!==t.name && id!==board.id))return '先用 hand take 拿起要處理的食材';

@@ -1,3 +1,5 @@
+import {meatStage,doneness} from "./kitchen-doneness.js";
+import {coolingTime} from "./kitchen-assist.js";
 import {cutLabel,cutSpeed} from "./kitchen.js";
 // 會回應的世界：水、溫度、火、煮熟。只用物性和能量計算，不知道什麼叫「煮飯」「倒水」。
 // 伺服器每半秒算一次，沒有人開著畫面也會繼續。單位：公斤、公升、公尺、攝氏、秒、焦耳。
@@ -81,6 +83,7 @@ export function createMatter(host, saved = {}) {
 
   const spilt = new Map(); function step(dt) {
     const L = alive(), air = host.air?.() ?? AIR, now = host.now?.() ?? Date.now(), hot = [], cold = [], pots = [], at = new Map(L.map((t) => [t, host.place(t)]));
+    const kitchen=L.some(t=>t.id==="prep-board");
     for (const t of host.things()) { const s = S.get(t.id); if (s?.gone && t.again && now - s.gone > t.again * 3600e3) { S.delete(t.id); host.back?.(t); } /* 咬過或燒焦的，放著沒人理就壞掉、收走，之後會有新的 */ else if (s && !s.gone && t.again && (s.left < .97 && !of(t).ice || s.m === "焦炭")) { s.bit ??= now; if (at.get(t)?.held) s.bit = Math.max(s.bit, now - t.again * 1800e3); else if (now - s.bit > t.again * 3600e3) { gone(t, s); host.tell("rot", t, `${t.name}壞掉，收走了`); } } }
     for (const t of L) { const o = of(t), P = at.get(t), s = S.get(t.id); if (o.heat && get(t).on) { const p = world(t, o.heat.at, P); hot.push({ t, p, r: o.heat.r * (t.scale ?? 1), T: o.heat.temp, k: o.heat.power ?? 10, up: o.lamp ? .55 : .1 }); } if (o.cool) cold.push({ p: world(t, o.cool.at, P), s: o.cool.size.map((v) => v * (t.scale ?? 1) / 2 + .02), T: o.cool.temp }); if (s?.fire) hot.push({ t, p: P.p, r: .22, T: 620, k: .8, up: .3 }); if (o.v && upright(P) > .7) pots.push([t, o.v, P]); }
     for (const t of L) { const o = of(t); if (o.flow && S.get(t.id)?.run) { const p = world(t, o.flow.at, at.get(t)); pour(...p, (o.flow.rate ?? .08) * dt, o.flow.temp ?? 18, new Set([...(o.v ? [] : [t.id])])); } }
@@ -94,7 +97,12 @@ export function createMatter(host, saved = {}) {
       if (t.loose && p[1] < -.12 && host.wet?.(p)) { Te = 18; k = 40; wetIt(t, s); if (o.v) { s.w = o.v.cap - s.ice; } }
       else { const z = cold.find((z) => z.p.every((v, i) => Math.abs(v - p[i]) <= z.s[i])); if (z) { Te = z.T; k = 2; } const h = t.loose && hot.filter((h) => h.t !== t && Math.hypot(h.p[0] - p[0], h.p[2] - p[2]) < h.r && p[1] > h.p[1] - .35 && p[1] < h.p[1] + h.up).sort((a, b) => b.T * b.k - a.T * a.k)[0]; const pot = t.loose && !P.held && pots.find(([u, v, U]) => { if (u === t || v.cap <= (o.v?.cap ?? 0)) return false; const c = inside(u, v, p[0], p[2], U); return c && p[1] > c[1] - .04 && p[1] < c[1] + v.h; });
         if (pot) { const u = get(pot[0]); Te = u.T; k = u.w > .05 ? 6 : of(pot[0]).cp < 600 ? 4.5 : 3; if (u.w > .05) { s.wet = Math.max(s.wet, .3); inPot = pot[0]; } else if (u.w > .02) inPot = pot[0]; } else if (h) { Te = h.T; k = h.k; } }
-      const C = o.kg * s.left * o.cp + s.w * WATER + s.ice * 2100; let T = s.T + (Te - s.T) * (1 - Math.exp(-k * dt / C));
+      const C = o.kg * s.left * o.cp + s.w * WATER + s.ice * 2100; // Accelerate cooling only, never the approach to cooking temperature.
+      if(kitchen && s.T>Te && s.T>40){
+        const tau=coolingTime(t,o,s);
+        if(tau) k=Math.max(k,C/tau);
+      }
+      let T = s.T + (Te - s.T) * (1 - Math.exp(-k * dt / C));
       if (s.w > 0 && T > 100) { const e = Math.min(s.w, (T - 100) * C / EVAP); s.w -= e; T = 100; if (T0 < 100) host.tell("boil", t, `${t.name}裡的水在滾，冒出白煙`); if (s.w < .004) { s.w = 0; host.tell("dry", t, `${t.name}裡的水燒乾了`); } }
       if (s.w > 0 && T < 0) { const n = Math.min(s.w, -T * C / FUSE); s.w -= n; s.ice += n; T = s.w > .001 ? 0 : T; if (s.w <= .001 && n) { s.ice += s.w; s.w = 0; host.tell("freeze", t, `${t.name}裡的水整個變硬了，半透明、很冰`); } }
       if (s.ice > 0 && T > 0) { const n = Math.min(s.ice, T * C / FUSE); s.ice -= n; s.w += n; T = s.ice > 1e-4 ? 0 : T; if (s.ice <= 1e-4) { s.w += s.ice; s.ice = 0; host.tell("melt", t, `${t.name}裡的冰化成水了`); } }
@@ -127,7 +135,9 @@ export function createMatter(host, saved = {}) {
       if (mDef) {
         const isWet = !!inPot || s.wet >= .25;
         let rule = null;
-        if (Array.isArray(mDef.react)) {
+        const stage=kitchen && meatStage(s,o.food,host.mats(),T,isWet,dt*cutSpeed(s));
+        if(stage)rule=stage.transition;
+        else if (Array.isArray(mDef.react)) {
           const dryR = mDef.react.find((r) => r.mode === "dry");
           for (const r of mDef.react) {
             if (r.mode === "wet" && isWet && T >= r.minT) { rule = r; break; }
@@ -138,8 +148,11 @@ export function createMatter(host, saved = {}) {
           rule = { minT: mDef.cook[0], sec: mDef.cook[1], to: mDef.cook[2] };
         }
         if (rule) {
-          if (s.cTo && s.cTo !== rule.to) s.c=0; s.cTo=rule.to; s.c += dt * cutSpeed(s);
-          if (s.c >= rule.sec) {
+          if(!stage){
+            if (s.cTo && s.cTo !== rule.to) s.c=0;
+            s.cTo=rule.to; s.c += dt * cutSpeed(s);
+          }
+          if (stage || s.c+1e-8 >= rule.sec) {
             s.c = 0; s.m = rule.to;
             const nextDef = host.mats()[rule.to];
             if (rule.absorbW && inPot) { const u = get(inPot); u.w = Math.max(0, u.w - Math.min(u.w, rule.absorbW)); }
@@ -158,7 +171,7 @@ export function createMatter(host, saved = {}) {
   return { step, pour, S, mat, of, get, world, upright,
     get list() { return alive(); }, isGone: (id) => !!S.get(id)?.gone,
     // 看得到的樣子。溫度要很明顯才看得出來
-    seen(t) { const s = S.get(t.id), o = of(t); if (!s) return ""; const a = []; if (s.w + s.ice > .004 && o.v) { const f = (s.w + s.ice) / o.v.cap; a.push(`裡面有${s.ice > s.w ? "冰" : water(s)}${f > .85 ? "，滿滿的" : f > .65 ? "，七八分滿" : f > .4 ? "，大約一半" : "，一點點"}`); } if (s.w && s.T > 99) a.push("水在滾"); else if (s.w && s.T > 60) a.push("冒著煙"); if (s.fire) a.push("正在燒"); if (s.cut) a.push(cutLabel(s)); if (s.m) a.push(host.mats()[s.m]?.seen ?? s.m); if (s.left < .95) a.push(s.left > .6 ? "少了一塊" : s.left > .3 ? "剩一半左右" : "剩一點點"); if (s.wet > .3 && !s.w) a.push("濕濕的"); if (o.heat) a.push(s.on ? "發著熱" : "沒有熱"); if (o.flow) a.push(s.run ? "正在流水" : "沒有流水"); return a.join("，"); },
+    seen(t) { const s = S.get(t.id), o = of(t); if (!s) return ""; const a = []; if (s.w + s.ice > .004 && o.v) { const f = (s.w + s.ice) / o.v.cap; a.push(`裡面有${s.ice > s.w ? "冰" : water(s)}${f > .85 ? "，滿滿的" : f > .65 ? "，七八分滿" : f > .4 ? "，大約一半" : "，一點點"}`); } if (s.w && s.T > 99) a.push("水在滾"); else if (s.w && s.T > 60) a.push("冒著煙"); if (s.fire) a.push("正在燒"); if (s.cut) a.push(cutLabel(s)); if(s.cookedFor!==undefined){const label=doneness(s,o.food,host.mats());if(label)a.push(label)} if (s.m) a.push(host.mats()[s.m]?.seen ?? s.m); if (s.left < .95) a.push(s.left > .6 ? "少了一塊" : s.left > .3 ? "剩一半左右" : "剩一點點"); if (s.wet > .3 && !s.w) a.push("濕濕的"); if (o.heat) a.push(s.on ? "發著熱" : "沒有熱"); if (o.flow) a.push(s.run ? "正在流水" : "沒有流水"); return a.join("，"); },
     touch(t) { return warm(S.get(t.id)?.T ?? t.temp ?? AIR); },
     burns(t) { const s = S.get(t.id), o = of(t); return !!s && (s.fire || s.T > 58 && !o.grip); },
     turn(t, k, on) { const s = get(t); s[k] = on; },
