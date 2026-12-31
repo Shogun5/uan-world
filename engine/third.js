@@ -10,11 +10,11 @@ export function createThird({ me, clear, ground, can, holding }) {
     get on() { return on; }, get live() { return live(); }, get face() { return face ?? 0; }, get near() { return d < .75; }, get d() { return d; },
     toggle() { on = !on; d = 0; face = null; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch {} return on; },
     wheel(v) { far = Math.min(8, Math.max(1.4, far * Math.exp(v * .001))); },
-    // 角色面向：坐著照椅子，拿著東西照看的方向，走路照走的方向，站著不動就維持原樣
+    // 角色面向與鏡頭視線一致（坐著照椅子，否則與你看的方向 yaw 一致：S 倒退走、A 左側移、D 右側移）
     step(dt, yaw) {
       if (!live()) { d = 0; face = null; return; } face ??= yaw;
-      const v = Math.hypot(me.v.x, me.v.z), want = me.seat ? me.seat.turn ?? yaw : holding() ? yaw : v > .25 ? Math.atan2(me.v.x, me.v.z) : face;
-      face = wrap(face + wrap(want - face) * Math.min(1, dt * 11));
+      const want = me.seat ? me.seat.turn ?? yaw : yaw;
+      face = wrap(face + wrap(want - face) * Math.min(1, dt * 14));
     },
     // 移到身後。回傳的函式把鏡頭放回去
     push(cam, dt = 0) {

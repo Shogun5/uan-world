@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="icons/favicon-64.png?v=2">
+<title>用照片做人物 — UAN World 萬境</title>
+<style>
+:root{--ink:#20302d;--soft:#5b6c67;--paper:#f7f1e5;--card:#fffaf0;--jade:#2f5a50;--red:#a33a22;--line:#ddd2bd}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{background:var(--jade);color:#fff6e2;padding:28px 20px 24px}header>div,main{max-width:1040px;margin:auto}h1{font-size:clamp(26px,5vw,38px);line-height:1.25;margin:0 0 6px}header p{margin:0;opacity:.92}header a{color:#ffe2b0}
+main{padding:8px 16px 80px}section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 22px;margin:18px 0}h2{font-size:22px;margin:0 0 6px}h3{font-size:16px;margin:16px 0 6px}p{margin:6px 0}.s{color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.pick{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:#fff6e2}button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #e0a24a;outline-offset:2px}
+input:not([type=checkbox]):not([type=color]):not([type=range]),select,textarea{font:inherit;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}textarea{font-size:14px;line-height:1.55;resize:vertical}label.f{display:block;font-size:15px;color:var(--soft)}input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line);border-radius:10px;background:#fff}.fine{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}.fine summary{padding:12px;cursor:pointer;font-weight:600}.fine label{display:grid;grid-template-columns:76px 1fr 58px;gap:8px;align-items:center;min-height:44px;padding:0 12px;font-size:15px}.fine output{text-align:right;font-size:13px;color:var(--soft)}input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--jade);touch-action:pan-y}.fine button{margin:8px 12px 12px}#stage{position:sticky;top:8px;align-self:start}@media (max-width:760px){#stage{top:0;z-index:2;background:var(--card);padding:6px 0}#stage canvas{width:auto;max-width:100%;height:44vh;display:block;margin:auto}}label.ck{display:flex;gap:10px;align-items:flex-start;margin:10px 0}label.ck input{width:22px;height:22px;margin-top:4px;flex:none}
+#pose{width:100%;border-radius:10px;border:1px solid var(--line);background:#dfeaf2;display:block}#view{width:100%;aspect-ratio:3/4;border-radius:12px;background:#cfd6d6;display:block;touch-action:pan-y;cursor:grab}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.slot{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:3/4;padding:0;overflow:hidden;border:2px dashed #b9ab8c;background:#f3ecdc center/contain no-repeat;text-align:center;font-size:15px;line-height:1.35}.slot span{background:rgba(255,250,240,.92);padding:6px 4px;width:100%}.slot.ok{background-color:#fff;border-style:solid;border-color:var(--jade)}
+.say{min-height:1.7em;font-weight:600;color:var(--jade)}.say.bad{color:var(--red)}#key{font-family:Consolas,Menlo,monospace;font-size:14px}
+.exprbox{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.exprhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--jade)}.exprbox button{min-height:36px;padding:5px 10px;font-size:14px}#camwrap{display:flex;align-items:center;gap:10px;margin-top:8px}#camvid{width:88px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#111;transform:scaleX(-1);flex:none}#exprstat{font-size:13px;color:var(--soft);line-height:1.4}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.slot{aspect-ratio:3/5;background-position:top;font-size:14px}section{padding:16px 14px 20px}}
+</style>
+<script type="importmap">{"imports":{"three":"./engine/vendor/three/three.module.js","three/addons/":"./engine/vendor/three/addons/"}}</script>
+</head>
+<body>
+<header><div><h1>用照片做人物</h1><p>做給你自己，或做給你的 AI。照片只在這個瀏覽器裡處理，不會上傳。　<a href="./">回萬境</a></p></div></header>
+<main>
+<section><h2>1　請畫圖 AI 準備照片</h2><div class="two">
+<div id="ask"></div>
+<div><h3 style="margin-top:0">姿勢輪廓（跟提示詞一起給 AI）</h3><canvas id="pose" width="1600" height="900" role="img" aria-label="A 字姿勢輪廓：正面、左側、背面、右側"></canvas><div class="row" style="margin-top:10px"><button id="posesave" disabled>下載輪廓圖</button><button id="posecopy" disabled>複製輪廓圖</button></div></div></div>
+<h3>給 AI 的提示詞</h3><textarea id="word" rows="9" readonly aria-label="給 AI 的提示詞"></textarea><div class="row" style="margin-top:8px"><button class="go" id="copy">複製提示詞</button><span class="s" id="copied" role="status"></span></div></section>
+<section><h2>2　放照片</h2><p class="s">臉部正面一定要有。有全身正面就會照著調身材，再加一張側面，胸口和肚子的厚度會更準；沒有也可以，會用一般身材。一次選好幾張會照順序放。</p>
+<label class="f" style="margin-bottom:12px">AI 回的「萬境設定」（貼上就會自動填性別、身高、髮型和髮色）<input id="set" autocomplete="off" placeholder="萬境設定：性別=女；身高=165；髮型=…"></label><p class="s" id="setsay" role="status"></p><div class="slots" id="slots"></div><div class="row" style="margin-top:12px"><button id="self">用相機自拍臉部</button><label class="row s">身高（公分）<input id="cm" type="number" min="120" max="220" value="165" style="width:100px"></label></div>
+<label class="ck"><input type="checkbox" id="mine"><span>這是我自己、同意讓我使用的成年人，或 AI 畫的虛構成年人。</span></label>
+<div class="row"><button class="go" id="make">做成人物</button><button id="load">我已經有人物檔</button><button id="upme" hidden>更新我的樣子（不用重傳照片）</button><button id="upai" hidden>更新我 AI 的樣子（不用重傳照片）</button></div><p class="say" id="say" role="status"></p></section>
+<section id="done" hidden><h2>3　打扮、下載、傳到萬境</h2><div class="two"><div id="stage"><canvas id="view" width="720" height="960" aria-label="人物預覽，左右拖曳可以轉"></canvas><div class="row" style="margin-top:8px"><button data-v="臉">看臉</button><button data-v="全身" aria-pressed="true">看全身</button><button id="walk">走走看</button><button id="again">用最新做法重做</button></div><div class="exprbox" id="exprbox"><div class="exprhead"><span>活表情預覽（MediaPipe 52 Blendshape）</span><button id="livecam" type="button" aria-pressed="false">開鏡頭跟著我動</button></div><div class="row" id="exprbtns" role="group" aria-label="表情測試"></div><div id="camwrap"><video id="camvid" muted playsinline autoplay hidden></video><span id="exprstat" role="status">點上面表情，或開鏡頭即時同步你的眨眼、嘴型與神情（全程本地運算，不上傳）。</span></div></div></div>
+<div><div id="dress"></div>
+<h3>帶走</h3><div class="row"><button id="save">下載人物檔</button></div><p class="s">人物檔裡有做好的臉和身材，沒有原本的照片。拿到的人就能用這張臉，請自己保管。</p>
+<h3>傳到萬境</h3><p class="s">給我的 AI，或讓別人看得到這張臉，都要把做好的臉存到這個萬境。</p><label class="ck"><input type="checkbox" id="share"><span>我自己穿的時候，讓別人也看得到這張臉。不勾的話，別人看到的是同樣的衣服和身材，臉是一般的臉。</span></label>
+<div class="row"><button class="go" id="forme">給我自己穿</button><button class="go" id="forai">給我的 AI 穿</button><button id="undo" hidden>從萬境刪掉</button></div><p class="say" id="sent" role="status"></p>
+<div id="aibox" hidden><textarea id="key" rows="6" readonly aria-label="給我的 AI 的話"></textarea><div class="row" style="margin-top:8px"><button id="keycopy">複製給 AI</button></div><p class="s">裡面有穿戴鑰匙，只給你自己的 AI。</p></div></div></div></section>
+</main>
+<script type="module" src="./engine/maker.js?v=9"></script>
+</body></html>

@@ -64,3 +64,5 @@ export const LOTS = [
 const NUM = "零一二三四五六七八九十";
 export const cn = (n) => n <= 10 ? NUM[n] : (n < 20 ? "" : NUM[Math.floor(n / 10)]) + "十" + (n % 10 ? NUM[n % 10] : "");
 export const lot = (n) => { const o = LOTS[n - 1]; return o && { n, name: `第${cn(n)}籤　${o[0]}`, sub: `屬${o[1]}　宜${o[2]}`, poem: o[3].split(" "), plain: o[4] }; };
+// 光明燈：心願和燈的顏色、替誰點、牆上有幾格
+export const WISH = { 平安: "#ffb23e", 健康: "#8fe08a", 學業: "#7cc4ff", 事業: "#ff8a5c", 姻緣: "#ff8fb4" }, WHOM = ["自己", "家人", "朋友", "大家"], WALL = 108;

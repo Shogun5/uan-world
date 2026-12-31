@@ -1,21 +1,11 @@
-// One wall-clock budget, including the response body. Never publish an empty clip.
-export async function speechBytes({main, fallback, voice, primaryVoice, ask, warn, now = Date.now}) {
-  const deadline = now() + 25000;
-  async function read(url, speaker, budget) {
-    const response = await ask(url, speaker, budget);
-    if (!response.ok) throw new Error(String(response.status));
-    const data = Buffer.from(await response.arrayBuffer());
-    if (!data.length) throw new Error("語音內容是空的");
-    return data;
-  }
-  if (main) {
-    try { return await read(main, primaryVoice ?? voice, fallback ? 12000 : 25000); }
-    catch (error) {
-      if (!fallback) throw error;
-      warn(error);
-    }
-  }
-  const left = deadline - now();
-  if (!fallback || left <= 0) throw new Error("沒有可用的語音服務或已逾時");
-  return read(fallback, voice, left);
-}
+// 一個 AI 一種聲音。長句分段念（主要的聲音念長句要十幾秒），一句話裡面絕對不換人聲。
+import fs from "node:fs"; import path from "node:path";
+const WAIT = 25000;
+// 在標點斷開，每段大約 25 個字；太短的併到下一段
+export function pieces(text, max = 25) { const L = []; let now = ""; for (const p of String(text).match(/[^。！？!?；;，,、：:\n…]+[。！？!?；;，,、：:\n…]*["」』）)]*|[^]/g) ?? []) { if (now && (now + p).length > max) { L.push(now); now = ""; } now += p; while (now.length > max * 2) { const cut = now.lastIndexOf(" ", max * 2), k = cut > max ? cut + 1 : max * 2; L.push(now.slice(0, k)); now = now.slice(k); } } if (now) L.push(now); return L.map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s)); }
+const clip = async (ask, url, voice, text) => { const r = await ask(url, voice, text, WAIT); if (!r.ok) throw new Error(String(r.status)); const b = Buffer.from(await r.arrayBuffer()); if (!b.length) throw new Error("語音內容是空的"); return b; };
+// main、spare：{ url, voice }。主要的服務沒開（連不上、回錯誤）才整句用備用的；只是慢就等它，不換聲音
+export async function speak({ text, main, spare, ask, send, warn = () => {} }) { let use = main ?? spare, first = true; if (!use) return 0; let n = 0; for (const t of pieces(text)) { let b; for (let i = 0; i < 2 && !b; i++) try { b = await clip(ask, use.url, use.voice, t); } catch (e) { const slow = e.name === "TimeoutError" || e.name === "AbortError"; if (first && use === main && spare && !slow) { warn("主要的聲音沒開，這句整句用備用的：" + e.message); use = spare; i = -1; } else if (i || slow) { warn("這句沒有念完：" + e.message); return n; } } first = false; send(b); n++; } return n; }
+// 來作客的 AI：照名字固定一種，記在這台電腦；新來的挑最少人用的。man 是 undefined：還沒自己挑過樣子，先沿用上次的
+export function createVoices(root) { const file = path.join(root, "private", "voices.json"); let d = {}; try { const o = JSON.parse(fs.readFileSync(file, "utf8")); if (o && typeof o === "object" && !Array.isArray(o)) d = o; } catch {}
+  return { of(name, man, all, taken) { const L = all.filter((v) => v !== taken && /^z[fm]_/.test(v)), k = String(name).trim().toLowerCase().slice(0, 40), was = Object.hasOwn(d, k) && L.includes(d[k]) ? d[k] : null; if (was && (man === undefined || (was[1] === "m") === man)) return was; const M = L.filter((v) => v[1] === (man ? "m" : "f")), C = M.length ? M : L; if (!C.length) return taken; const used = (v) => Object.values(d).filter((x) => x === v).length, v = C.reduce((a, b) => used(b) < used(a) ? b : a); const K = Object.keys(d); if (!was && K.length >= 500) delete d[K[0]]; d[k] = v; try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(d, null, 1)); } catch {} return v; } }; }

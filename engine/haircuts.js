@@ -2,15 +2,18 @@
 // 每一根從髮根出發，照各款要梳的方向一節一節長，碰到頭皮就貼著走。單位是公尺，臉朝 +z。
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 // 每款回傳：len 長度、go 要往哪梳（x 左右、y 上下、z 前後）、up 往外站多少、mess 亂度、curl 捲度
-const CUTS = {
+export const CUTS = {
   平頭: (h) => ({ len: mix(.007, .016, h.top), go: [0, -.3, .35], up: .9, mess: .25 }),
+  /* 一般男生的短髮：上面兩三公分，往前往旁邊服貼，兩側和後面剪短 */ 男生短髮: (h) => ({ len: mix(.009, .027, h.top), go: h.top > .45 ? [-.65, -.1, .75] : [0, -.95, -.1], up: mix(.12, .30, h.top), mess: .2 }),
   漸層短髮: (h) => ({ len: mix(.008, .05, h.top), go: h.top > .5 ? [h.r2 * .5, 0, 1] : [0, -.9, -.2], up: mix(.5, .75, h.top), mess: .5 }),
   側分: (h) => { const L = h.x > .032 ? 1 : -1; return { len: mix(.016, h.x > .032 ? .045 : .088, h.top), go: h.top > .35 ? [L, -.05, .28] : [0, -.9, -.35], up: h.top * .5 * (1 - h.t * 1.6) - .22, mess: .12 }; },
   油頭: (h) => ({ len: mix(.022, .095, h.top), go: [0, h.top > .4 ? 0 : -.35, -1], up: h.top * ss(0, .08, h.z) * .8 * (1 - h.t * 3) - .28, mess: .08 }),
   刺蝟頭: (h) => ({ len: mix(.012, .048, h.top), go: [h.r2 * .5, .2, .7], up: mix(.3, 1., h.top), mess: .42 }),
   中分: (h) => { const L = h.x >= 0 ? 1 : -1; return { len: mix(.055, .125, h.top), go: h.top > .3 ? [L, -.25 - h.t, h.z > 0 ? .55 - h.t * .7 : -.3] : [0, -1, -.15], up: h.top * .55 * (1 - h.t * 2.4) - .35, mess: .1 }; },
   短捲髮: (h) => ({ len: mix(.018, .046, h.top), go: [h.r2 * .4, -.35, .3], up: .45, mess: .3, curl: .005 }),
-  狼尾: (h) => ({ len: h.nape ? .12 : mix(.045, .075, h.top), go: h.nape ? [h.x * 3, -1, -.12] : h.top > .4 ? [h.x * 9 + h.r2 * .3, -.35, h.z > 0 ? .8 : -.6] : [0, -.7, -.7], up: h.top * .4 * (1 - h.t * 2) - .2, mess: .26 }) };
+  狼尾: (h) => ({ len: h.nape ? .12 : mix(.045, .075, h.top), go: h.nape ? [h.x * 3, -1, -.12] : h.top > .4 ? [h.x * 9 + h.r2 * .3, -.35, h.z > 0 ? .8 : -.6] : [0, -.7, -.7], up: h.top * .4 * (1 - h.t * 2) - .2, mess: .26 }),
+  逗號瀏海: (h) => { const L = h.x > .024 ? 1 : -1, fr = h.z > .02 && h.top > .35; return { len: mix(.015, fr ? .092 : .064, h.top), go: fr ? [L * (1 - h.t * 1.45), -.22 - h.t * .55, .65 - h.t * .35] : h.top > .35 ? [L * .85, -.25, .2] : [0, -.95, -.25], up: h.top * .46 * (1 - h.t * 2.1) - .24, mess: .14 }; },
+  蓬鬆微捲: (h) => ({ len: mix(.020, .062, h.top), go: h.top > .35 ? [h.x * 5 + h.r2 * .4, -.18 - h.t * .35, .45] : [0, -.9, -.2], up: mix(.22, .62, h.top) * (1 - h.t * 1.4), mess: .34, curl: .0065 }) };
 export const CUT_NAMES = Object.keys(CUTS);
 export function cut(name, R, n, s, V) { const F = CUTS[name], D = new Float32Array(n * (s - 1) * 3), N = new Float32Array(n * s * 3); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, z0 = 9, z1 = -9; for (let a = 0; a < n; a++) { x0 = Math.min(x0, R[a * 3]); x1 = Math.max(x1, R[a * 3]); y0 = Math.min(y0, R[a * 3 + 1]); y1 = Math.max(y1, R[a * 3 + 1]); z0 = Math.min(z0, R[a * 3 + 2]); z1 = Math.max(z1, R[a * 3 + 2]); }
   const cx = (x0 + x1) / 2, cy = y1 - .105, cz = (z0 + z1) / 2, AZ = 40, EL = 24, map = new Float32Array(AZ * EL), at = (x, y, z) => { const r = Math.hypot(x, y, z) || 1; return [(Math.atan2(x, z) / Math.PI / 2 + 1) % 1 * AZ, Math.acos(Math.max(-1, Math.min(1, y / r))) / Math.PI * (EL - 1), r]; };

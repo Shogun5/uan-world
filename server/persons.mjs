@@ -1,0 +1,23 @@
+// 用照片做好的人物：本人在生成頁按「傳到萬境」才會存在這裡（private/persons，不進 Git）。
+// 看得到：編號 p…，附近的人畫這個人要用。能不能穿：另外一把鑰匙 wear_…，只有做的人（和他交代的 AI）有，看到編號的人冒用不了。
+// 裡面只有外型數字和攤平的臉，沒有原本的照片。
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { cleanImage } from "./private.mjs"; import { noPriv } from "../engine/privwear.js";
+export const PERSON_MAX = 2.6e6; const HEAD = 0x31464e55, MOST = 400, OLD = 120 * 86400000, ID = /^p[\w-]{12}$/, KEY = /^wear_[\w-]{32}$/;
+const num = (v, a) => Number.isFinite(v) && Math.abs(v) <= a, obj = (o) => o && typeof o === "object" && !Array.isArray(o);
+// 臉的小檔：長度要對得起來，裡面的圖是 jpg，拍照地點這類資料拿掉
+export function cleanFace(b) { if (b.length < 100 || b.readUInt32LE(0) !== HEAD) return null; const n = b.readUInt32LE(8), m = b.readUInt32LE(12), at = 16 + n * 9; if (n > 60000 || m > 1.5e6 || at + m !== b.length || b.readUInt16BE(at) !== 0xffd8) return null; let j; try { j = cleanImage(Buffer.from(b.subarray(at))); } catch { return null; } const o = Buffer.concat([b.subarray(0, at), j]); o.writeUInt32LE(j.length, 12); return o; }
+export function cleanLook(l) { if (!obj(l)) return null; const o = {}; for (const k of ["s", "c", "dye"]) if (obj(l[k])) o[k] = Object.fromEntries(Object.entries(l[k]).slice(0, 60).filter(([n, v]) => n.length < 20 && n !== "__proto__" && (k === "s" ? num(v, 3) : /^#[0-9a-f]{6}$/i.test(v)))); for (const k of ["hair", "top", "legs"]) if (typeof l[k] === "string") o[k] = l[k].slice(0, 20); for (const k of ["bang", "tuck"]) o[k] = !!l[k]; /* 捏臉的筆畫：位置、推多遠、多大一塊 */ if (Array.isArray(l.pinch)) o.pinch = l.pinch.slice(0, 60).filter((e) => Array.isArray(e) && e.length === 8 && e.every((v) => num(v, 3)) && e.slice(3, 6).every((v) => Math.abs(v) <= .05) && e[6] >= .004 && e[6] <= .12); if (Array.isArray(l.body) && l.body.length < 40 && l.body.every((v) => num(v, 4))) o.body = l.body; if (obj(l.cortex)) { const cl = (v, a, b, d) => num(v, 10) ? Math.max(a, Math.min(b, +(+v).toFixed(2))) : d; o.cortex = { overall: cl(l.cortex.overall, .3, 1.8, 1), fine: cl(l.cortex.fine, .3, 1.8, 1), body: cl(l.cortex.body, .3, 1.8, 1), thermal: cl(l.cortex.thermal, .3, 1.8, 1), space: cl(l.cortex.space, .35, 1.5, .7) }; } return o; }
+export function createPersons(root) {
+  const dir = path.join(root, "private", "persons"), idx = path.join(root, "private", "persons.json"); let db = {}; try { db = JSON.parse(fs.readFileSync(idx, "utf8")) ?? {}; } catch {}
+  const save = () => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(idx + ".tmp", JSON.stringify(db)); fs.renameSync(idx + ".tmp", idx); }, hash = (s) => crypto.createHash("sha256").update(s).digest("base64url"), file = (id) => path.join(dir, id + ".json"), of = (key) => typeof key === "string" && KEY.test(key) ? Object.keys(db).find((id) => db[id].key === hash(key)) : undefined, drop = (id) => { delete db[id]; fs.rmSync(file(id), { force: true }); };
+  const read = (id) => { if (!ID.test(id ?? "") || !db[id]) return null; try { return fs.readFileSync(file(id)); } catch { return null; } };
+  const api = {
+    add(d) { const look = cleanLook(d?.look), photo = Array.isArray(d?.photo) && d.photo.length > 20 && d.photo.length < 600 && d.photo.every((v) => num(v, 20)) ? d.photo : null, face = typeof d?.face === "string" ? cleanFace(Buffer.from(d.face, "base64")) : null; if (!look || !photo || !face) return { ok: false, text: "這不是生成頁做出來的人物檔" };
+      const was = of(d.key), now = Date.now(); for (const id in db) if (now - db[id].at > OLD) drop(id); if (!was && Object.keys(db).length >= MOST) return { ok: false, text: "現在人物太多了，晚點再來" };
+      /* 換新的樣子就換新的編號，大家的畫面才不會拿到舊的 */ const id = "p" + crypto.randomBytes(9).toString("base64url"), key = was ? d.key : "wear_" + crypto.randomBytes(24).toString("base64url"); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file(id), JSON.stringify({ look, photo, face: face.toString("base64") })); db[id] = { key: hash(key), at: now }; if (was) drop(was); save(); return { ok: true, id, key }; },
+    /* 拿著鑰匙的人可以把自己做的人物拿回去更新 */ mine(key) { const b = of(key) && this.read(of(key)); return b ? { ok: true, person: JSON.parse(String(b)) } : { ok: false, text: "找不到這個人物，可能已經刪掉了" }; },
+    drop(key) { const id = of(key); if (id) { drop(id); save(); } return { ok: true, had: !!id }; }, read,
+    /* 鑰匙換成編號。外面送來的編號一律不算數，不然看到別人的臉就能戴走 */
+    wear(look, key = look?.wear) { if (!obj(look)) look = {}; look = noPriv(look); /* 私用衣服不給別人看 */ const { pf, wear, ...o } = look, id = of(key); if (!id) return o; if (Date.now() - db[id].at > 86400000) { db[id].at = Date.now(); save(); } return { ...o, pf: id }; },
+    look(key) { const id = of(key), b = id && read(id); return b ? api.wear(JSON.parse(b).look, key) : null; } };
+  return api; }

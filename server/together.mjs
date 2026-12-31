@@ -1,5 +1,5 @@
 // 兩個人一起做的事：遞東西、合力抬、丟出去看哪一面、在畫布上留下筆觸。只管發生了什麼，不管誰該做什麼。
-const POWER = { ai: 35, page: 45 }, COLOR = /^#[0-9a-f]{6}$/i, fin = Number.isFinite;
+const POWER = { ai: 30, page: 35 }, COLOR = /^#[0-9a-f]{6}$/i, fin = Number.isFinite;
 export function cleanStrokes(L) { if (!Array.isArray(L)) return []; return L.slice(0, 80).flatMap((s) => { if (!s || !COLOR.test(s.color ?? "") || !Array.isArray(s.points)) return []; const pts = s.points.slice(0, 80).filter((p) => Array.isArray(p) && p.length >= 2 && fin(p[0]) && fin(p[1])).map((p) => [Math.max(-20, Math.min(120, Math.round(p[0] * 10) / 10)), Math.max(-20, Math.min(120, Math.round(p[1] * 10) / 10))]); return pts.length ? [{ c: s.color.toLowerCase(), w: Math.max(.3, Math.min(70, fin(s.size) ? s.size : 3)), a: Math.max(.05, Math.min(1, fin(s.alpha) ? s.alpha : 1)), p: pts }] : []; }); }
 export function together(w, { kg, saw, old = {} }) { const offers = new Map(), lifts = new Map(), casts = new Map(); let castN = 0; w.paint = {}; for (const [k, v] of Object.entries(old.paint ?? {})) if (v && Array.isArray(v.s)) w.paint[k] = v;
   const built = (id) => w.built.world?.built.find((t) => t.id === id), nameOf = (id) => w.folk().find((p) => p.id === id)?.name ?? w.pages.get(id)?.name ?? "有人", isAI = (id) => w.folk().some((p) => p.id === id);

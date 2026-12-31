@@ -7,6 +7,17 @@
     "country": "TW",
     "city": "臺北市",
     "area": "陽明山"
+   },
+   "guests": {
+    "say": true,
+    "touch": true,
+    "pet": false,
+    "move": true,
+    "seen": true,
+    "voice": false,
+    "ai": true,
+    "self": false,
+    "links": false
    }
   },
   {

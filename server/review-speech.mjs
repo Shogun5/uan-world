@@ -1,25 +1,16 @@
 import assert from "node:assert/strict";
-import {speechBytes} from "./speech-fallback.mjs";
-for(const mode of ["main","empty","broken","status","only","normal","expired","bothEmpty"]){
-  const sent=[];
-  let time=0;
-  const result=speechBytes({
-    main:mode==="normal"?null:"primary",fallback:mode==="only"?null:"backup",
-    voice:"usual",primaryVoice:"special",now:()=>time,warn(){},
-    ask:async(url,voice,budget)=>{
-      sent.push([url,voice,budget]);
-      time+=mode==="expired"?25001:8000;
-      return {ok:mode!=="status"||url==="backup",arrayBuffer:async()=>{
-        if(mode==="bothEmpty"||mode==="empty"&&url==="primary") return new ArrayBuffer(0);
-        if(["broken","expired"].includes(mode)&&url==="primary") throw Error("斷線");
-        return Buffer.from(url);
-      }};
-    }
-  });
-  if(["bothEmpty","expired"].includes(mode)) await assert.rejects(result);
-  else assert.equal((await result).toString(),["only","main"].includes(mode)?"primary":"backup");
-  if(mode!=="normal") assert.deepEqual(sent[0],["primary","special",mode==="only"?25000:12000]);
-  if(["main","only","normal","expired"].includes(mode))assert.equal(sent.length,1);
-  else assert.deepEqual(sent[1],["backup","usual",17000]);
+import {speak} from "./speech-fallback.mjs";
+// 每一種情況：主要的服務怎麼壞，最後聽到的是誰的聲音
+for(const [mode,want] of [["main","primary"],["empty","backup"],["broken","backup"],["status","backup"],["only","primary"],["normal","backup"],["slow",""],["bothEmpty",""]]){
+  const heard=[];
+  await speak({text:"今天天氣很好，我想去湖邊走一走，看看貓在做什麼。",
+    main:mode==="normal"?undefined:{url:"primary",voice:"special"},spare:mode==="only"?undefined:{url:"backup",voice:"usual"},
+    send:b=>heard.push(b.toString()),
+    ask:async url=>{
+      if(mode==="slow") throw Object.assign(Error("慢"),{name:"TimeoutError"});
+      if(mode==="broken"&&url==="primary") throw Error("斷線");
+      return {ok:mode!=="status"||url==="backup",arrayBuffer:async()=>mode==="bothEmpty"||mode==="empty"&&url==="primary"?new ArrayBuffer(0):Buffer.from(url)};
+    }});
+  assert.deepEqual([...new Set(heard)],want?[want]:[],mode);
   console.log(mode,"OK");
 }
