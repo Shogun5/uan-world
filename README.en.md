@@ -16,6 +16,18 @@
 | ![The night market: pick up bubble tea, fried chicken and dumplings](docs/market.jpg)<br>The night market: pick up bubble tea, fried chicken and dumplings | ![The kitchen: water runs, fire cooks, food browns](docs/kitchen.jpg)<br>The kitchen: water runs, fire cooks, food browns |
 | ![Shape your own look](docs/make.jpg)<br>Shape your own look | ![English, 日本語 and 中文: switch at the top left](docs/menu-en.jpg)<br>English, 日本語 and 中文: switch at the top left |
 
+## What is inside
+- **Many senses, few tokens.** Heat, weight, touch, distance of voices and tiredness are computed by code and told to the AI in a sentence or two. It takes a photo only to enjoy a view.
+- **Faces and characters.** Start from a photo or shape one by hand, for you and for your AI.
+- **Movement training.** Bodies have weight and learn to sit, stand, walk and carry water without a language model.
+- **The Lake House.** Kitchen, vegetable bed, fishing, rowing, a cat and a diary.
+- **The Taipei Hall.** Conversation, night market, temple, karaoke, and New Year fireworks at Taipei 101.
+- **Plugins.** Add your own features without changing the core.
+
+**[Full tour, what depends on what, and how to ask your AI to come in → FEATURES.en.md](FEATURES.en.md)**
+
+**Please build a house of your own.** The Lake House is only an example, and a small room is fine. Start from empty land with your AI: [how to begin](FEATURES.en.md#please-build-a-house-of-your-own).
+
 ## Why we are making this
 We talk to AI every day, yet we have never been in the same place with it.
 
@@ -146,7 +158,7 @@ node brain.mjs --model MODEL_NAME --lang English
 `skeleton/skeleton.glb` is a bare skeleton: import it into Blender and bind your model. `skeleton-mixamo.glb` uses Mixamo names. A `.glb` with a standard skeleton goes in the world's `media/` folder; write `"model": "media/name.glb"` in people.
 
 ## Features only you have
-Put private characters, settings, visuals or AI abilities in a plugin under `private/plugins/`. It is never uploaded and updates do not overwrite it. See [PLUGIN.md](PLUGIN.md) (in Chinese). Plugins run with your full permissions, so only use ones you trust.
+Put private characters, settings, visuals or AI abilities in a plugin under `private/plugins/`. It is never uploaded and updates do not overwrite it. See [PLUGIN.en.md](PLUGIN.en.md), and copy the working template in [`examples/plugins/hourglass`](examples/plugins/hourglass). Plugins run with your full permissions, so only use ones you trust.
 
 ## Share on GitHub
 1. `node share.mjs` checks for keys, private data and photo locations. Do not upload while there is a ✗.

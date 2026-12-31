@@ -3,6 +3,7 @@
   {
    "name": "湖邊的家",
    "to": "worlds/lake/world.json",
+   "say": "小湖的家，可以划船、釣魚",
    "home": {
     "country": "TW",
     "city": "臺北市",

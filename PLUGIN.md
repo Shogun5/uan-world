@@ -4,6 +4,8 @@
 
 **外掛是程式，權限和你自己執行的程式一樣大。** 只放你自己寫的，或你看得懂、信任的。別人給的外掛，先請你的 AI 檢查。
 
+**最快的開始**：把 `examples/plugins/hourglass`（一座沙漏）複製到 `private/plugins/hourglass`，關門再開，它就會出現在你面前，AI 也多了 `my_hourglass`。改成自己的時候，資料夾、`name` 和工具名字都要換。[English](PLUGIN.en.md)
+
 ```
 private/plugins/我的外掛/
   plugin.json     一定要有
@@ -72,7 +74,7 @@ export default ({ dir, send, log }) => ({
 
 ## 標準模組化規範（未來所有外掛與 MCP 的統一藍圖）
 
-為了讓任何新功能（例如 **ACSM 運動教練、ROS 機器狗、武術學習、復健／語言家教**）都能像積木一樣即插即用、同時讓「每個人的 AI」都能透過 MCP 接入，建議所有新外掛統一採用以下 **四檔分層＋三項契約**：
+為了讓任何新功能（例如 **運動教練、武術學習、復健、語言家教**）都能像積木一樣即插即用、同時讓「每個人的 AI」都能透過 MCP 接入，建議所有新外掛統一採用以下 **四檔分層＋三項契約**：
 
 ### 1. 標準資料夾結構（四檔分層）
 ```text
@@ -82,7 +84,7 @@ private/plugins/<plugin-id>/
   page.js          # 3D 表現與 UI 層（自包含，不可 import 外部檔）：註冊動作 registerMotion、3D 模型、浮動 HUD、選單
   mcp.mjs          # 獨立標準 MCP（stdio）入口：讓 Claude/Gemini/Cursor 等任何 MCP 用戶端直接掛載；開著萬境就同步 3D，離線就單機跑 server.mjs
   motions/         # （可選）外部動作資產槽（如 DAZ / BVH 轉檔 JSON），在 plugin.json 用 files 掛出
-  bridge/          # （可選）外部硬體／ROS／MuJoCo 橋接腳本，統一對接 /api/plugin-api?id=<plugin-id>
+  bridge/          # （可選）外部硬體橋接腳本，統一對接 /api/plugin-api?id=<plugin-id>
 ```
 
 ### 2. 三項模組化契約（讓不同 AI 都能共用）
@@ -91,8 +93,8 @@ private/plugins/<plugin-id>/
 2. **權限三層分級（安全優先、顯式開放）**：
    - `daily: true`：在地居民 AI（本機 `/mcp`）。
    - `mine: true`：主人自己的遠端 AI（持長期鑰匙從 `/guest` 進入）。
-   - `guest: true` ＋ `plugin.json` 的 `"guestMcp": true`：開放所有受邀訪客帶來的 AI 透過 `/guest` MCP 使用（適合運動教學、武術對練、互動遊戲；涉及實體硬體／ROS 或私密資料的外掛預設維持 `false`）。
+   - `guest: true` ＋ `plugin.json` 的 `"guestMcp": true`：開放所有受邀訪客帶來的 AI 透過 `/guest` MCP 使用（適合運動教學、武術對練、互動遊戲；涉及實體硬體或私密資料的外掛預設維持 `false`）。
 3. **工具設計契約（對 LLM 友善）**：
-   - 每個外掛收斂為 **1 個主入口工具**（`my_<領域>`，例如 `my_coach`、`my_go2`、`my_martial`），以 `do` 列舉所有子動作（必備 `status` 查詢現況），避免塞爆 AI 的工具上下文。
+   - 每個外掛收斂為 **1 個主入口工具**（`my_<領域>`，例如 `my_coach`、`my_hourglass`），以 `do` 列舉所有子動作（必備 `status` 查詢現況），避免塞爆 AI 的工具上下文。
    - 狀態與個人資料只存於外掛自己資料夾內的 JSON（權限 `0o600`），不污染開源核心與 `world.json`。
    - 動作與資產採標準正規化格式（`registerMotion` / `uan-exercise-motion/1` / `uan-gnm-motion/1`），讓不同身高體型的 AI 裝上外掛就能直接做動作。

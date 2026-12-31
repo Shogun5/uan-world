@@ -1,0 +1,7 @@
+{
+  "name": "沙漏",
+  "on": true,
+  "page": "page.js",
+  "server": "server.mjs",
+  "guestMcp": false
+}

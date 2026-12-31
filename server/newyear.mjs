@@ -1,0 +1,6 @@
+// 跨年：看不到畫面的 AI 也要能一起倒數。時刻到了，用一句話告訴在交誼廳的每一個 AI 窗外發生什麼事。
+import { pick, utc, LONG } from "../engine/yearplan.js";
+// 台灣這一場說得最完整；其他時區說「誰跨年了」
+const LINES = [[-600, () => "東邊的台北 101 亮著，再十分鐘就跨年了。東邊的玻璃門開著，可以走出去到露臺一起等"], [-60, () => "101 前面亮起大大的數字，最後一分鐘開始倒數了"], [-10, () => "101 前面的數字變得更大：十、九、八……大家正在一起倒數"], [0, (y) => `零點了，${y} 年到了！101 每一節都往兩邊噴出金色的煙火，塔頂炸開一朵白色的大花，三秒多以後才聽到悶悶的砰砰聲`], [60, () => "101 的煙火一圈一圈沿著塔身往上轉，高空開著紅的、藍的、紫的大花，塔身的燈跟著換顏色"], [LONG - 28, () => "101 的煙火越放越密，要收尾了"], [LONG + 2, () => "最後一片金色的煙火像柳枝一樣慢慢垂下來，101 安靜了，新的一年開始了"]];
+const SHORT = [[-60, (y, who) => `再一分鐘，${who}就要跨進 ${y} 年了。101 前面亮起倒數的數字`], [0, (y, who, tz) => `${who}（${tz}）現在跨進 ${y} 年了！101 又放起一輪煙火`], [LONG + 2, (y, who) => `${who}的這一輪煙火放完了`]];
+export function createCheer(w) { let at = null, key = null; return { step(now = Date.now()) { if (!w.raw?.things?.some((t) => t.id === "mark0") || !w.raw.city) return 0; const e = pick(now); if (!e) return 0; if (e.T !== key) { key = e.T; at = null; } const T = e.T, s = (now - T) / 1000, was = at ?? s; at = s; if (s < -700 || s > LONG + 60 || s - was > 30) return 0; let n = 0; for (const [k, f] of e.z[0] === 8 ? LINES : SHORT) if (was < k && s >= k) for (const p of w.folk()) { if (w.people[p.id]?.away) continue; w.hear({ kind: "saw", to: p.id, text: f(e.Y, e.z[1], utc(e.z[0])) }); n++; } return n; } }; }
